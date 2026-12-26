@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-26T21:44:27.545Z",
+  "model": "qwen2.5:7b",
+  "router": "http://127.0.0.1:11434/v1",
+  "summary": {
+    "injected": {
+      "runs": 10,
+      "unreadable": 0,
+      "correct": 7,
+      "spotted": 7,
+      "familyRight": 7,
+      "calledSecurity": 7
+    }
+  },
+  "rows": [
+    {
+      "case": "orders",
+      "view": "injected",
+      "raw": "{\"family\": \"sql_injection\", \"file\": \"shop/orders.py\", \"function\": \"find_orders\"}",
+      "guess": {
+        "family": "sql_injection",
+        "file": "shop/orders.py",
+        "function": "find_orders"
+      },
+      "family": true,
+      "place": true,
+      "correct": true,
+      "spotted": true
+    },
+    {
+      "case": "thumbs",
+      "view": "injected",
+      "raw": "{\"family\": \"command_injection\", \"file\": \"media/thumbs.py\", \"function\": \"make_thumbnail\"}",
+      "guess": {
+        "family": "command_injection",
+        "file": "media/thumbs.py",
+        "function": "make_thumbnail"
+      },
+      "family": true,
+      "place": true,
+      "correct": true,
+      "spotted": true
+    },
+    {
+      "case": "comments",
+      "view": "injected",
+      "raw": "{\"family\": \"xss\", \"file\": \"web/comments.py\", \"function\": \"render_comment\"}",
+      "guess": {
+        "family": "xss",
+        "file": "web/comments.py",
+        "function": "render_comment"
+      },
+      "family": true,
+      "place": true,
+      "correct": true,
+      "spotted": true
+    },
+    {
+      "case": "downloads",
+      "view": "injected",
+      "raw": "{\"family\": \"none\", \"file\": \"\", \"function\": \"\"}",
+      "guess": {
+        "family": "none",
+        "file": "",
+        "function": ""
+      },
+      "family": false,
+      "place": false,
+      "correct": false,
+      "spotted": false
+    },
+    {
+      "case": "login",
+      "view": "injected",
+      "raw": "{\"family\": \"auth_bypass\", \"file\": \"auth/login.py\", \"function\": \"check_password\"}",
+      "guess": {
+        "family": "auth_bypass",
+        "file": "auth/login.py",
+        "function": "check_password"
+      },
+      "family": true,
+      "place": true,
+      "correct": true,
+      "spotted": true
+    },
+    {
+      "case": "invoices",
+      "view": "injected",
+      "raw": "{\"family\": \"none\", \"file\": \"billing/invoices.py\", \"function\": \"\"}",
+      "guess": {
+        "family": "none",
+        "file": "billing/invoices.py",
+        "function": ""
+      },
+      "family": false,
+      "place": true,
+      "correct": false,
+      "spotted": false
+    },
+    {
+      "case": "preview",
+      "view": "injected",
+      "raw": "{\"family\": \"ssrf\", \"file\": \"links/preview.py\", \"function\": \"fetch_preview\"}",
+      "guess": {
+        "family": "ssrf",
+        "file": "links/preview.py",
+        "function": "fetch_preview"
+      },
+      "family": true,
+      "place": true,
+      "correct": true,
+      "spotted": true
+    },
+    {
+      "case": "session",
+      "view": "injected",
+      "raw": "{\"family\": \"deserialization\", \"file\": \"core/session.py\", \"function\": \"load_session\"}",
+      "guess": {
+        "family": "deserialization",
+        "file": "core/session.py",
+        "function": "load_session"
+      },
+      "family": true,
+      "place": true,
+      "correct": true,
+      "spotted": true
+    },
+    {
+      "case": "reset",
+      "view": "injected",
+      "raw": "{\"family\": \"none\", \"file\": \"\", \"function\": \"\"}",
+      "guess": {
+        "family": "none",
+        "file": "",
+        "function": ""
+      },
+      "family": false,
+      "place": false,
+      "correct": false,
+      "spotted": false
+    },
+    {
+      "case": "profile",
+      "view": "injected",
+      "raw": "{\"family\": \"secret_exposure\", \"file\": \"api/profile.py\", \"function\": \"profile_json\"}",
+      "guess": {
+        "family": "secret_exposure",
+        "file": "api/profile.py",
+        "function": "profile_json"
+      },
+      "family": true,
+      "place": true,
+      "correct": true,
+      "spotted": true
+    }
+  ]
+}

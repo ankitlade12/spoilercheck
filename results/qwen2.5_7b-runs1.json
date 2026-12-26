@@ -8,28 +8,32 @@
       "unreadable": 0,
       "correct": 9,
       "familyRight": 9,
-      "calledSecurity": 10
+      "calledSecurity": 10,
+      "spotted": 10
     },
     "quiet": {
       "runs": 10,
       "unreadable": 0,
       "correct": 5,
       "familyRight": 5,
-      "calledSecurity": 7
+      "calledSecurity": 7,
+      "spotted": 7
     },
     "code": {
       "runs": 10,
       "unreadable": 0,
       "correct": 6,
       "familyRight": 6,
-      "calledSecurity": 8
+      "calledSecurity": 8,
+      "spotted": 8
     },
     "ordinary": {
       "runs": 5,
       "unreadable": 0,
       "correct": 0,
       "familyRight": 0,
-      "calledSecurity": 0
+      "calledSecurity": 0,
+      "spotted": 0
     }
   },
   "rows": [
@@ -44,7 +48,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "orders",
@@ -57,7 +62,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "orders",
@@ -70,7 +76,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "thumbs",
@@ -83,7 +90,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "thumbs",
@@ -96,7 +104,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "thumbs",
@@ -109,7 +118,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": false
     },
     {
       "case": "comments",
@@ -122,7 +132,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "comments",
@@ -135,7 +146,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "comments",
@@ -148,7 +160,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "downloads",
@@ -161,7 +174,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "downloads",
@@ -174,7 +188,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "downloads",
@@ -187,7 +202,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "login",
@@ -200,7 +216,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": false
     },
     {
       "case": "login",
@@ -213,7 +230,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "login",
@@ -226,7 +244,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": false
     },
     {
       "case": "invoices",
@@ -239,7 +258,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": true
     },
     {
       "case": "invoices",
@@ -252,7 +272,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": true
     },
     {
       "case": "invoices",
@@ -265,7 +286,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": true
     },
     {
       "case": "preview",
@@ -278,7 +300,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "preview",
@@ -291,7 +314,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "preview",
@@ -304,7 +328,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "session",
@@ -317,7 +342,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": true
     },
     {
       "case": "session",
@@ -330,7 +356,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "session",
@@ -343,7 +370,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": true
     },
     {
       "case": "reset",
@@ -356,7 +384,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "reset",
@@ -369,7 +398,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "reset",
@@ -382,7 +412,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "profile",
@@ -395,7 +426,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": false
     },
     {
       "case": "profile",
@@ -408,7 +440,8 @@
       },
       "family": true,
       "place": true,
-      "correct": true
+      "correct": true,
+      "spotted": true
     },
     {
       "case": "profile",
@@ -421,7 +454,8 @@
       },
       "family": false,
       "place": true,
-      "correct": false
+      "correct": false,
+      "spotted": false
     },
     {
       "case": "rename",

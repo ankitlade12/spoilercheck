@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseFix } from "../site/core/fix.js";
+import { locateBug, parseFix } from "../site/core/fix.js";
 
 const GIT_SHOW = `commit 1a2b3c4d
 Author: Dev <dev@example.org>
@@ -109,4 +109,42 @@ test("refuses text it cannot check, with a reason", () => {
   assert.match(parseFix("").reason, /Paste/);
   assert.match(parseFix("just some words").reason, /diff/);
   assert.match(parseFix(GIT_SHOW + "x".repeat(60_001)).reason, /too long/i);
+});
+
+const change = (path, ...lines) => parseFix(`Title\n\ndiff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1,2 @@\n${lines.map((l) => `+${l}`).join("\n")}\n`);
+
+test("source files with names like newsletter or history are code", () => {
+  for (const path of ["src/newsletter.py", "src/history.js", "lib/changeset.rb", "src/release_notes.py", "src/spec/parse.c"]) {
+    assert.match(change(path, "x = 1").fix.code, /x = 1/, path);
+  }
+});
+
+test("removing comments never removes code", () => {
+  const code = (path, line) => change(path, line).fix.code.split("\n").at(-1).slice(1).trim();
+  assert.equal(code("a.c", "if (/* admin */ !is_admin(u)) return -1;"), "if ( !is_admin(u)) return -1;");
+  assert.equal(code("a.c", "/* cap */ n = min(n, MAX);"), "n = min(n, MAX);");
+  assert.equal(code("a.c", "* b;"), "* b;");
+  assert.equal(code("a.sh", "if [ $# -lt 1 ]; then exit 1; fi"), "if [ $# -lt 1 ]; then exit 1; fi");
+  assert.equal(code("a.sh", "name=${1#../}"), "name=${1#../}");
+  assert.equal(code("Dockerfile", "RUN curl https://x.org/i | sha256sum -c"), "RUN curl https://x.org/i | sha256sum -c");
+});
+
+test("a block comment over several lines is a comment", () => {
+  const { fix } = change("a.js", "/*", " * stops the overflow", " */", "run();");
+  assert.doesNotMatch(fix.code, /overflow/);
+  assert.match(fix.code, /run\(\);/);
+});
+
+test("refuses pastes whose code it would misread", () => {
+  assert.match(parseFix("Merge\n\ndiff --cc a.py\nindex 1,2..3\n--- a/a.py\n+++ b/a.py\n@@@ -1,1 -1,1 +1,2 @@@\n++check()\n").reason, /merge/i);
+  assert.match(change("tests/test_a.py", "assert x").reason, /source code/i);
+});
+
+test("the private answer must match the pasted fix, or every guess would look wrong", () => {
+  const { fix } = parseFix(GIT_SHOW);
+  assert.deepEqual(locateBug(fix, { file: "login.py", function: "" }), { ok: true, files: ["auth/login.py"], functions: [] });
+  assert.deepEqual(locateBug(fix, { file: "", function: "check_password()" }), { ok: true, files: [], functions: ["check_password"] });
+  assert.match(locateBug(fix, { file: "logn.py", function: "" }).reason, /logn\.py/);
+  assert.match(locateBug(fix, { file: "", function: "chek_password" }).reason, /chek_password/);
+  assert.match(locateBug(fix, { file: "", function: "" }).reason, /file or the function/);
 });

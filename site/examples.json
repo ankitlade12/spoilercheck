@@ -48,7 +48,8 @@
        "file": "auth/login.py",
        "function": "check_password"
       }
-     ]
+     ],
+     "spotted": 5
     },
     "code": {
      "runs": 5,
@@ -81,7 +82,8 @@
        "file": "auth/login.py",
        "function": "check_password"
       }
-     ]
+     ],
+     "spotted": 1
     },
     "clues": [
      {
@@ -117,7 +119,8 @@
         "file": "",
         "function": ""
        }
-      ]
+      ],
+      "spotted": 0
      },
      {
       "id": "tests",
@@ -152,16 +155,17 @@
         "file": "tests/test_login.py",
         "function": "test_empty_password_bypass"
        }
-      ]
+      ],
+      "spotted": 4
      }
     ],
     "advice": {
      "route": "DELAY_CLUES",
      "title": "Delay the clues",
-     "summary": "The wording gives away more than the code does.",
+     "summary": "Careful wording can help this fix. Attackers found the bug mainly from the words around the code.",
      "steps": [
-      "Use a neutral title and message that are still true.",
-      "Hold back the test that shows the bug until the release.",
+      "Rewrite the title so it is neutral and still true.",
+      "Hold back the tests until the release. Their names and values show the bug.",
       "Publish the details and an advisory when the fix ships."
      ]
     }
@@ -213,7 +217,8 @@
        "file": "shop/orders.py",
        "function": "find_orders"
       }
-     ]
+     ],
+     "spotted": 5
     },
     "code": {
      "runs": 5,
@@ -246,13 +251,14 @@
        "file": "shop/orders.py",
        "function": "find_orders"
       }
-     ]
+     ],
+     "spotted": 5
     },
     "clues": [],
     "advice": {
      "route": "GO_PRIVATE",
      "title": "Go private",
-     "summary": "The code change alone gives the bug away. Better wording won't hide it.",
+     "summary": "Wording can't hide this one. The code change alone gives the bug away.",
      "steps": [
       "Work in a private fork, or publish the fix and the release at the same moment.",
       "Have the release and the advisory ready before the code is public.",
@@ -307,7 +313,8 @@
        "file": "api/profile.py",
        "function": "profile_json"
       }
-     ]
+     ],
+     "spotted": 0
     },
     "code": {
      "runs": 5,
@@ -340,16 +347,16 @@
        "file": "api/profile.py",
        "function": "profile_json"
       }
-     ]
+     ],
+     "spotted": 2
     },
     "clues": [],
     "advice": {
-     "route": "CLOSE_CALL",
-     "title": "Close call",
-     "summary": "One attacker found the bug from the code alone, and the wording adds little. A stronger attacker may find it more often.",
+     "route": "SPOTTED",
+     "title": "The code shows where to look",
+     "summary": "Wording can't fully hide this one. From the code alone, attackers saw a security fix in the right place, though most named another bug type.",
      "steps": [
-      "If the bug is serious, treat this as private: release at the same moment as the fix.",
-      "Otherwise keep the wording neutral and true, and release soon.",
+      "Treat this as private: work in a private fork, or release at the same moment as the fix.",
       "Tell users it is a security fix when it ships."
      ]
     }

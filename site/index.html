@@ -30,6 +30,15 @@
     </div>
 
     <div class="sheet">
+      <section id="result" class="result" aria-labelledby="result-title" tabindex="-1">
+        <h2 id="result-title"></h2>
+        <p id="summary"></p>
+        <p id="source" class="source" role="status"></p>
+        <div id="board"></div>
+        <div id="next"></div>
+        <p id="limits" class="limits"></p>
+      </section>
+
       <form id="fix-form" class="fix" novalidate>
         <h2>Your fix</h2>
         <fieldset class="examples">
@@ -43,7 +52,7 @@
 
         <fieldset class="answer">
           <legend>The real bug</legend>
-          <p class="hint">Used only to mark the guesses. It is never sent to the AI.</p>
+          <p class="hint">Used only to mark the guesses. It is never sent to the AI. While you edit, this form is kept in this browser tab only. Without the real bug, the test can only say whether this looks like a security fix, not which kind it is.</p>
           <label for="family">Bug type</label>
           <select id="family"><option value="">I'd rather not say</option></select>
           <div class="pair">
@@ -59,15 +68,6 @@
           <button type="button" id="clear" class="plain">Clear</button>
         </div>
       </form>
-
-      <section id="result" class="result" aria-labelledby="result-title" tabindex="-1">
-        <p id="source" class="source" role="status"></p>
-        <h2 id="result-title"></h2>
-        <p id="summary"></p>
-        <div id="board"></div>
-        <div id="next"></div>
-        <p id="limits" class="limits"></p>
-      </section>
     </div>
 
     <section id="how" class="how" aria-labelledby="how-title">
@@ -77,6 +77,14 @@
         <li><strong>Five more see the code alone.</strong> If two or more still find the bug, better wording can't hide it. Go private.</li>
         <li><strong>If only the wording leaks, each part is tested alone.</strong> The title, the tests and the comments each get five attackers, so you know what to change.</li>
       </ol>
+      <h3>The five results</h3>
+      <dl id="key" class="key">
+        <div data-route="GO_PRIVATE"><dt>Go private</dt><dd>The code alone gives the bug away. Wording can't hide it.</dd></div>
+        <div data-route="SPOTTED"><dt>The code shows where to look</dt><dd>Attackers saw a security fix in the right place. Treat it as private.</dd></div>
+        <div data-route="CLOSE_CALL"><dt>Close call</dt><dd>One attacker spotted it from the code. Wording adds little.</dd></div>
+        <div data-route="DELAY_CLUES"><dt>Delay the clues</dt><dd>The words around the code give it away. Careful wording can help.</dd></div>
+        <div data-route="NO_LEAK_DETECTED"><dt>No leak detected</dt><dd>This model did not find it. A stronger one still might.</dd></div>
+      </dl>
       <p>Plain code marks the guesses and picks the advice. No AI decides your result. Neutral wording must still be true, and users should hear it was a security fix when it ships.</p>
     </section>
 
@@ -87,7 +95,10 @@
       <p id="assistant-status" role="status">Connecting the guide. If this message stays, it could not load. The examples still work.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
-        <div data-ns-slot="settings"></div>
+        <details class="settings" open>
+          <summary>AI model settings</summary>
+          <div data-ns-slot="settings"></div>
+        </details>
         <div class="assistant-panels">
           <div data-ns-slot="chat"></div>
           <div data-ns-slot="agents"></div>

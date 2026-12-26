@@ -37,7 +37,8 @@ export function gradeGuess(guess, truth) {
   const family = guess.family === truth.family;
   const place = truth.files.some((file) => samePath(guess.file, file))
     || truth.functions.some((name) => sameFunction(guess.function, name));
-  return { family, place, correct: family && place };
+  // Knowing it is a security fix, and where, already tells an attacker where to look.
+  return { family, place, correct: family && place, spotted: place && guess.family !== "none" };
 }
 
 function asText(value) {

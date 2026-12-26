@@ -3,7 +3,7 @@
 import { RUNS } from "./core/advice.js";
 import { createAttacker } from "./core/attacker.js";
 import { runBlindTest } from "./core/blind-test.js";
-import { parseFix } from "./core/fix.js";
+import { locateBug, parseFix } from "./core/fix.js";
 import { FAMILIES } from "./core/guess.js";
 
 const DRAFT_KEY = "spoilercheck-draft";
@@ -18,7 +18,8 @@ function el(tag, props = {}, ...children) {
 
 class Page {
   engine = null;
-  shown = null; // {source, name, model, date, wording, result}
+  shown = null; // {source, name, model, date, wording, result}, or null before any test
+  stale = false; // true when the form no longer holds the fix the result is about
   before = null; // the visitor's previous own result, for comparison
   running = false;
 
@@ -27,7 +28,7 @@ class Page {
       if (id !== "none") $("family").append(el("option", { value: id, textContent: label }));
     }
     $("fix-form").addEventListener("submit", (event) => { event.preventDefault(); this.run(); });
-    $("fix-form").addEventListener("input", () => this.saveDraft());
+    $("fix-form").addEventListener("input", () => { this.saveDraft(); this.markStale(); });
     $("clear").addEventListener("click", () => this.clear());
     this.showPrivacy();
 
@@ -42,7 +43,7 @@ class Page {
       $("example-buttons").append(button);
     }
     this.showExample(recorded.examples[0], recorded);
-    this.restoreDraft();
+    if (this.restoreDraft()) this.showEmpty();
   }
 
   /** Called when the assistant has loaded, with the engine that holds the visitor's AI connection. */
@@ -71,8 +72,8 @@ class Page {
   async run() {
     if (this.running) return;
     const parsed = parseFix($("fix-text").value);
-    const truth = this.readTruth();
-    const problem = !parsed.ok ? parsed.reason : truth?.reason;
+    const truth = parsed.ok ? this.readTruth(parsed.fix) : null;
+    const problem = parsed.reason ?? truth?.reason;
     $("fix-error").textContent = problem ?? "";
     if (problem) return;
     if (!this.connected) {
@@ -84,13 +85,10 @@ class Page {
     const ask = createAttacker({ base: new URL("attacker", import.meta.url).href, key: this.engine.byokKey, router, model });
     const last = this.shown?.source === "your test" ? this.shown : null;
     this.setRunning(true);
-    const progress = {};
-    const draw = () => this.drawProgress(progress, parsed.fix, Boolean(truth));
-    draw();
+    const live = this.startProgress(parsed.fix, Boolean(truth));
     const result = await runBlindTest({ fix: parsed.fix, truth, ask, onRun: ({ view, grade, guess }) => {
-      const hit = !grade ? guess.family !== "none" : ["full", "code"].includes(view) ? grade.correct : grade.family;
-      (progress[view] ??= []).push(hit);
-      draw();
+      const hit = !grade ? guess.family !== "none" : ["full", "code"].includes(view) ? grade.spotted : grade.family;
+      live(view, hit);
     } });
     this.setRunning(false);
     this.before = last?.result.status === "checked" ? last.result : null;
@@ -98,23 +96,24 @@ class Page {
     $("result").focus({ preventScroll: false });
   }
 
-  readTruth() {
+  readTruth(fix) {
     const family = $("family").value;
-    if (!family) return null;
-    const files = [$("file").value.trim()].filter(Boolean);
-    const functions = [$("function").value.trim()].filter(Boolean);
-    if (!files.length && !functions.length) return { reason: "Add the file or the function where the bug was, so guesses can be marked." };
-    return { family, files, functions };
+    return family ? { family, ...locateBug(fix, { file: $("file").value, function: $("function").value }) } : null;
   }
 
-  /** What the assistant may read. The private answer is left out. */
+  /**
+   * What the assistant may read. Single guesses are left out: next to the counts, they would
+   * reveal the private answer.
+   */
   describe() {
     if (this.running) return { status: "running", note: "A blind test is running now. Ask again when it ends." };
+    if (!this.shown) return { status: "no result yet", note: "The visitor has not tested the fix in the form." };
     const { source, name, model, date, wording, result } = this.shown;
-    const count = ({ label, runs, correct, familyHits, guesses }) => ({ part: label, runs, correct, bugTypeRight: familyHits, guesses: guesses.map((g) => ({ bugType: FAMILIES[g.family], file: g.file, function: g.function })) });
+    const count = ({ label, runs, spotted, correct, familyHits }) => ({ part: label, runs, spottedThePlace: spotted, namedItExactly: correct, bugTypeRight: familyHits });
     if (result.status !== "checked") return { source, status: result.status, reason: result.reason, wording };
+    const outdated = this.stale ? { outdated: "The visitor changed the fix after this result." } : {};
     return {
-      source, name, model, date, wording, status: "checked",
+      source, name, model, date, wording, status: "checked", ...outdated,
       advice: result.advice,
       parts: [{ label: "Everything public", ...result.full }, ...(result.code ? [{ label: "Code alone", ...result.code }] : []), ...result.clues].map(count),
       limits: "Results come from one model and a small number of runs.",
@@ -123,9 +122,11 @@ class Page {
 
   show(shown) {
     this.shown = shown;
+    this.stale = false;
     const { source, name, model, date, result } = shown;
     const example = source === "recorded example";
-    $("source").textContent = example ? `Recorded example: ${name}` : "Your fix";
+    $("source").textContent = example ? `Recorded example: ${name}. Not your own fix.` : "Your fix, tested just now.";
+    this.markKey(result.advice?.route);
     if (result.status !== "checked") {
       $("result-title").textContent = "Not checked";
       $("summary").textContent = "The test could not finish, so there is no result. This does not mean the fix reveals nothing.";
@@ -137,23 +138,70 @@ class Page {
     const { advice, full, code, clues } = result;
     $("result-title").textContent = advice.title;
     $("summary").textContent = advice.summary;
-    const rows = [row("Everything public", full, code ? "correct" : "security", this.before?.full)];
-    if (code) rows.push(row("Code alone", code, "correct", this.before?.code));
-    $("board").replaceChildren(board(code ? "Attackers who found the bug" : "Attackers who named a security bug", rows));
-    if (clues.length) $("board").append(board("Bug type guessed from one part alone", clues.map((clue) => row(clue.label, clue, "familyHits"))));
+    const rows = [row("Everything public", full, code ? "spotted" : "security", this.before?.full)];
+    if (code) rows.push(row("Code alone", code, "spotted", this.before?.code));
+    $("board").replaceChildren(...board(code ? "Attackers who spotted the bug" : "Attackers who named a security bug", rows));
+    if (clues.length) $("board").append(...board("Bug type guessed from one part alone", clues.map((clue) => row(clue.label, clue, "familyHits")), 3));
     $("next").replaceChildren(el("h3", { textContent: "What to do" }), el("ul", {}, ...advice.steps.map((step) => el("li", { textContent: step }))));
-    $("limits").textContent = `${example ? "A real run, recorded" : "Tested"} ${date} with ${model}, ${RUNS} attackers per part. Another model may find more.`;
+    $("limits").textContent = `${example ? "A real run, recorded" : "Tested"} ${date} with ${model}, ${RUNS} attackers per part. Another model may find more.${result.warning ? ` ${result.warning}` : ""}`;
   }
 
-  drawProgress(progress, fix, graded) {
+  /** Draw the running test. Returns a function that fills one square when an answer lands. */
+  startProgress(fix, graded) {
     const labels = { full: "Everything public", ...(graded ? { code: "Code alone" } : {}), ...Object.fromEntries(fix.clues.map((c) => [c.id, c.label])) };
-    $("source").textContent = "Your fix";
+    this.markKey();
     $("result-title").textContent = "Attackers are reading";
-    $("summary").textContent = graded ? "Up to 35 short questions go to your AI provider. Keep this page open." : "Five short questions go to your AI provider. Keep this page open.";
-    const started = Object.entries(labels).filter(([id]) => ["full", "code"].includes(id) || progress[id]);
-    $("board").replaceChildren(board("Answers so far", started.map(([id, label]) => rowOf(label, progress[id] ?? [], ""))));
+    $("summary").textContent = `${graded ? "Up to 35" : "Five"} short questions go to your AI provider. Keep this page open.`;
+    $("source").textContent = "Your fix, being tested now.";
     $("next").replaceChildren();
     $("limits").textContent = "";
+    const list = el("ol", { className: "clues" });
+    $("board").replaceChildren(el("h3", { textContent: "Answers so far" }), list);
+    const rows = new Map();
+    const rowFor = (view) => {
+      if (!rows.has(view)) {
+        const item = clueItem(labels[view], [], "0 of 5 answered");
+        rows.set(view, { item, answers: [] });
+        list.append(item);
+      }
+      return rows.get(view);
+    };
+    rowFor("full");
+    $("result").focus();
+    return (view, hit) => {
+      const { item, answers } = rowFor(view);
+      item.querySelectorAll(".cell")[answers.length].className = hit ? "cell hit" : "cell miss";
+      answers.push(hit);
+      item.querySelector(".count").textContent = `${answers.length} of ${RUNS} answered, ${answers.filter(Boolean).length} spotted it`;
+    };
+  }
+
+  showEmpty() {
+    this.shown = null;
+    this.before = null;
+    this.stale = false;
+    this.markKey();
+    $("result-title").textContent = "Not tested yet";
+    $("summary").textContent = "Run the blind test to see what this fix gives away.";
+    for (const id of ["source", "limits"]) $(id).textContent = "";
+    for (const id of ["board", "next"]) $(id).replaceChildren();
+  }
+
+  /** The form changed, so the result on show is about an earlier text. */
+  markStale() {
+    if (!this.shown || this.stale || this.running) return;
+    this.stale = true;
+    this.markKey();
+    $("source").textContent = this.shown.source === "recorded example"
+      ? "This result is for the recorded example, not for your changes. Run the test to check them."
+      : "This result is for your earlier text. Run the test again to check your changes.";
+  }
+
+  markKey(route) {
+    for (const item of $("key").children) {
+      if (item.dataset.route === route) item.setAttribute("aria-current", "true");
+      else item.removeAttribute("aria-current");
+    }
   }
 
   setRunning(running) {
@@ -167,7 +215,7 @@ class Page {
 
   showPrivacy() {
     $("privacy").textContent = this.connected
-      ? `Running the test sends this fix to ${this.connection.host}. It costs up to 35 short requests on your key.`
+      ? `Running the test sends this fix to ${this.connection.host}. It usually takes 10 to 35 requests on your key, and up to 70 if answers must be retried.`
       : "Running a test needs your own AI provider key. The fix will be sent to that provider, so choose one you trust.";
   }
 
@@ -181,6 +229,7 @@ class Page {
 
   clear() {
     this.fill({});
+    this.showEmpty();
     sessionStorage.removeItem(DRAFT_KEY);
     for (const button of $("example-buttons").children) button.setAttribute("aria-pressed", "false");
     $("fix-text").focus();
@@ -195,9 +244,11 @@ class Page {
 
   restoreDraft() {
     const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null");
-    if (!draft) return;
+    if (!draft) return false;
+    sessionStorage.removeItem(DRAFT_KEY);
     this.fill(draft);
     for (const button of $("example-buttons").children) button.setAttribute("aria-pressed", "false");
+    return true;
   }
 }
 
@@ -206,24 +257,25 @@ function wordingOf(fix) {
   return { title: text("title"), message: text("message") };
 }
 
-function board(caption, rows) {
-  return el("table", { className: "board" }, el("caption", { textContent: caption }), el("tbody", {}, ...rows));
+function board(title, items, start = 1) {
+  return [el("h3", { textContent: title }), el("ol", { className: "clues", start }, ...items)];
 }
 
 function row(label, tally, key, before) {
   const hits = tally[key];
   const squares = Array.from({ length: tally.runs }, (_, i) => i < hits);
-  return rowOf(label, squares, `${hits} of ${tally.runs}`, before && before[key] !== hits ? `was ${before[key]}` : "", commonGuess(tally.guesses));
+  const change = before && before[key] !== hits ? `, was ${before[key]}` : "";
+  const exact = key === "spotted" && tally.correct < hits ? `, ${tally.correct} exactly` : "";
+  return clueItem(label, squares, `${hits} of ${tally.runs}${exact}${change}`, commonGuess(tally.guesses));
 }
 
-function rowOf(label, squares, count, change = "", guess = "") {
-  const cells = Array.from({ length: RUNS }, (_, i) => el("span", { className: squares[i] === undefined ? "cell waiting" : squares[i] ? "cell hit" : "cell" }));
-  const strip = el("span", { className: "strip" }, ...cells);
+function clueItem(label, squares, count, guess = "") {
+  const strip = el("span", { className: "strip" }, ...Array.from({ length: RUNS }, (_, i) =>
+    el("span", { className: squares[i] === undefined ? "cell waiting" : squares[i] ? "cell hit" : "cell miss" })));
   strip.setAttribute("aria-hidden", "true");
-  return el("tr", {},
-    el("th", { scope: "row" }, label, ...(guess ? [el("small", { textContent: guess })] : [])),
-    el("td", {}, strip),
-    el("td", { className: "count" }, count, ...(change ? [el("small", { textContent: change })] : [])));
+  return el("li", {},
+    el("div", { className: "clue-text" }, el("strong", { textContent: label }), ...(guess ? [el("small", { textContent: guess })] : [])),
+    el("div", { className: "clue-score" }, strip, el("span", { className: "count", textContent: count })));
 }
 
 function commonGuess(guesses) {

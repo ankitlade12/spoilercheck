@@ -39,6 +39,14 @@ try {
   const title = "document.getElementById('result-title').textContent";
   const step = (name, value) => console.log(`${name}: ${value}`);
 
+  const fullPage = async () => ({ x: 0, y: 0, scale: 1, ...(await run("({ width: innerWidth, height: document.documentElement.scrollHeight })")) });
+  const capture = async (name, width = 1440, full = false) => {
+    await send("Emulation.setDeviceMetricsOverride", { width, height: 1100, deviceScaleFactor: 1, mobile: false });
+    await sleep(250);
+    const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: full, ...(full ? { clip: await fullPage() } : {}) });
+    await writeFile(new URL(`../.impeccable/review/${name}.png`, import.meta.url), Buffer.from(data, "base64"));
+  };
+
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
@@ -60,14 +68,28 @@ try {
   step("privacy line", await run(`document.getElementById("privacy").textContent`));
   const started = Date.now();
   await run(`document.getElementById("run").click()`);
+  await sleep(3500);
   step("while running", await run(title));
+  await capture("running");
   await until(`!document.getElementById("run").disabled`, 100);
   step("result", `${await run(title)} in ${Math.round((Date.now() - started) / 1000)}s`);
-  step("board", await run(`[...document.querySelectorAll(".board tr")].map((r) => r.cells[0].firstChild.textContent + " " + r.querySelector(".count").textContent).join("; ")`));
+  step("board", await run(`[...document.querySelectorAll(".clues li")].map((r) => r.querySelector("strong").textContent + " " + r.querySelector(".count").textContent).join("; ")`));
   step("answer hidden from assistant", !(await run(`import("./app.js").then(({ page }) => JSON.stringify(Object.keys(page.describe())))`)).includes("truth"));
   step("sideways scroll", await run(`document.documentElement.scrollWidth > innerWidth`));
-  const shot = await send("Page.captureScreenshot", { format: "png" });
-  await writeFile(new URL("../.impeccable/review/after-run.png", import.meta.url), Buffer.from(shot.data, "base64"));
+  await sleep(500);
+  await capture("after-run");
+  await run(`document.getElementById("fix-text").dispatchEvent(new Event("input", { bubbles: true }))`);
+  step("after an edit", await run(`document.getElementById("source").textContent`));
+  await run(`import("./app.js").then(({ page }) => page.show({ ...page.shown, result: { status: "not_checked", reason: "HTTP 429: too many requests" } }))`);
+  await capture("not-checked");
+  await run(`document.getElementById("clear").click()`);
+  step("after clear", await run(title));
+  await capture("cleared");
+  await run(`localStorage.clear(); sessionStorage.clear(); location.reload()`);
+  await sleep(1500);
+  await capture("desktop", 1440, true);
+  await capture("mobile", 390, true);
+  step("sideways scroll at 390", await run(`document.documentElement.scrollWidth > innerWidth`));
   step("page errors", errors.length ? errors.join("\n") : "none");
   socket.close();
 } finally {

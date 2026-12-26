@@ -5,9 +5,11 @@
 
 export const MAX_FIX_CHARS = 60_000;
 
-const TEST_PATH = /(^|\/)(tests?|specs?|__tests__)\/|(^|\/)test_[^/]*$|[._-](test|spec)\.[^/]*$/i;
-const NOTES_PATH = /(^|\/)(change(s|log)|history|news|release[-_ ]?notes)[^/]*$|\.(md|rst|adoc)$/i;
+const TEST_PATH = /(^|\/)(tests?|__tests__)\/|(^|\/)test_[^/]*$|[._-](test|spec)\.[^/]*$/i;
+const NOTES_PATH = /(^|\/)(changes|changelog|history|news|release[-_ ]?notes)(\.txt)?$|\.(md|rst|adoc)$/i;
 const HASH_COMMENT_PATH = /\.(py|rb|sh|ya?ml|toml|pl|r|jl|ex|exs)$/i;
+
+const SLASH_COMMENT_PATH = /\.(c|h|cc|cpp|hpp|cs|java|kt|scala|swift|go|rs|js|jsx|mjs|cjs|ts|tsx|php|dart|css|scss)$/i;
 
 const CLUE_LABELS = {
   title: "Commit title",
@@ -23,11 +25,15 @@ export function parseFix(text) {
   if (!input.trim()) return refuse("Paste a commit message and its diff first.");
   if (input.length > MAX_FIX_CHARS) return refuse(`This fix is too long to check. The limit is ${MAX_FIX_CHARS.toLocaleString("en-US")} characters.`);
 
+  if (/^diff --(cc|combined) /m.test(input)) return refuse("This is a merge commit, which can't be read reliably. Paste the commits it merged instead.");
+
   const commits = splitCommits(input).map(parseCommit);
   const files = commits.flatMap((commit) => commit.files);
   if (!files.length) return refuse("No code diff found. Paste the output of git show, or a message followed by a diff.");
 
-  const source = files.filter((file) => file.kind === "code").map(separateComments);
+  const sourceFiles = files.filter((file) => file.kind === "code");
+  if (!sourceFiles.length) return refuse("No source code change found. Tests and docs alone can't be checked.");
+  const source = sourceFiles.map(separateComments);
   const wording = {
     title: joinText(commits.map((commit) => commit.title)),
     message: joinText(commits.map((commit) => commit.message)),
@@ -43,6 +49,7 @@ export function parseFix(text) {
     ok: true,
     fix: {
       full: commits.map(renderCommit).join("\n\n"),
+      paths: [...new Set(sourceFiles.map((file) => file.path))],
       code: source.map((file) => file.code).join("\n"),
       clues,
     },
@@ -91,42 +98,67 @@ function renderCommit({ title, message, files }) {
   return [title, message, ...files.map((file) => file.text)].filter(Boolean).join("\n\n");
 }
 
-/** Split a source file's diff into code lines and comment text. Docstrings count as code. */
+/** Split a source file's diff into code and comment text. Docstrings and unknown file types stay code. */
 function separateComments(file) {
+  const style = commentStyle(file.path);
   const comments = [];
   const code = [];
+  let inBlock = false;
   for (const line of file.text.split("\n")) {
     if (!/^[ +-]/.test(line) || /^(\+\+\+|---) /.test(line)) {
+      inBlock = false;
       code.push(line);
       continue;
     }
-    const at = commentStart(line.slice(1), file.path);
-    if (at < 0) {
-      code.push(line);
-      continue;
-    }
-    comments.push(line.slice(1 + at).trim());
-    const kept = line.slice(0, 1 + at).trimEnd();
-    if (kept.slice(1).trim()) code.push(kept);
+    const split = splitLine(line.slice(1), style, inBlock);
+    inBlock = split.inBlock;
+    if (split.comment.trim()) comments.push(split.comment.trim());
+    if (split.code.trim() || !split.comment) code.push(line[0] + split.code.trimEnd());
   }
   return { comments, code: code.join("\n") };
 }
 
-function commentStart(line, path) {
-  const indent = line.length - line.trimStart().length;
-  const marks = HASH_COMMENT_PATH.test(path) ? ["#"] : ["//", "/*"];
-  if (!HASH_COMMENT_PATH.test(path) && /^\*(\s|\/|$)/.test(line.trimStart())) return indent;
+function commentStyle(path) {
+  if (HASH_COMMENT_PATH.test(path)) return "hash";
+  return SLASH_COMMENT_PATH.test(path) ? "slash" : "unknown";
+}
+
+function splitLine(line, style, inBlock) {
+  const out = { code: "", comment: "", inBlock };
   let quote = "";
-  for (let i = indent; i < line.length; i += 1) {
-    const char = line[i];
-    if (quote) {
-      if (char === "\\") i += 1;
-      else if (char === quote) quote = "";
-    } else if (char === '"' || char === "'" || char === "`") {
-      quote = char;
-    } else if (marks.some((mark) => line.startsWith(mark, i))) {
-      return i;
+  for (let i = 0; i < line.length; i += 1) {
+    if (out.inBlock) {
+      const end = line.indexOf("*/", i);
+      out.comment += line.slice(i, end < 0 ? undefined : end + 2);
+      if (end < 0) return out;
+      out.inBlock = false;
+      i = end + 1;
+    } else if (quote) {
+      out.code += line[i];
+      if (line[i] === "\\") out.code += line[++i] ?? "";
+      else if (line[i] === quote) quote = "";
+    } else if (style === "slash" && line.startsWith("/*", i)) {
+      out.inBlock = true;
+      out.comment += "/*";
+      i += 1;
+    } else if ((style === "slash" && line.startsWith("//", i)) || (style === "hash" && line[i] === "#" && /(^|\s)$/.test(line.slice(0, i)))) {
+      out.comment += line.slice(i);
+      return out;
+    } else {
+      if (/["'`]/.test(line[i])) quote = line[i];
+      out.code += line[i];
     }
   }
-  return -1;
+  return out;
+}
+
+/** Match the maintainer's private place to the paste. A typo would make every guess look wrong. */
+export function locateBug(fix, { file, function: name }) {
+  const wanted = file.trim().replace(/^\.?\//, "");
+  const functionName = name.trim().replace(/\(.*$/s, "");
+  if (!wanted && !functionName) return refuse("Add the file or the function where the bug was, so guesses can be marked.");
+  const files = fix.paths.filter((path) => path === wanted || path.endsWith(`/${wanted}`));
+  if (wanted && files.length !== 1) return refuse(files.length ? `More than one file matches ${wanted}. Type the full path.` : `${wanted} is not a changed source file in this diff. Check the path.`);
+  if (functionName && !fix.full.includes(functionName.split(/\.|::|#|->/).pop())) return refuse(`${functionName} does not appear in this fix. Check the name.`);
+  return { ok: true, files: wanted ? files : [], functions: functionName ? [functionName] : [] };
 }
