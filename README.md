@@ -16,6 +16,15 @@ Three recorded examples work without a key. To test your own fix, connect an AI 
 
 **Privacy:** the fix you paste goes to the AI provider you connect. For a real unpublished fix, choose one you trust, or run this site locally with [Ollama](https://ollama.com) (Provider URL `http://127.0.0.1:11434/v1`). The real bug you enter is used only to mark guesses and is never sent. The guide sees the commit wording and the counts, not single guesses.
 
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram/architecture-dark.png">
+  <img alt="Diagram: in the browser, blind attackers receive only the public parts of a fix and ask the chosen AI provider. Plain code grades their guesses. A separate site, Patch Desk, reaches the publishing guide only if the visitor agrees." src="docs/diagram/architecture.png">
+</picture>
+
+Every agent, on both sites, uses the visitor's own AI provider key.
+
 ## How a result is decided
 
 A guess is correct when it names the right bug type and the right file or function. Plain code does the marking.
@@ -23,7 +32,7 @@ A guess is correct when it names the right bug type and the right file or functi
 | Result | When |
 |---|---|
 | Go private | 2 or more of 5 attackers find the bug from the code alone |
-| The code shows where to look | 2 or more of 5 see a security fix in the right place from the code alone, but name another bug type |
+| The code shows where to look | 2 or more of 5 see a security fix in the right place from the code alone, but fewer than 2 name the exact bug |
 | Close call | 1 of 5 spots it from the code alone, and the wording adds nothing |
 | Delay the clues | Attackers find it mainly through the wording |
 | No leak detected | No attacker spots it |
