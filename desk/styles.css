@@ -21,9 +21,8 @@ label { display: block; margin-top: 1rem; font-weight: 650; }
 input, textarea { width: 100%; padding: .65rem .75rem; border: 1px solid var(--ink); background: var(--paper); color: inherit; font: inherit; }
 :disabled { background: var(--shade); color: var(--soft); }
 .actions { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
-#save, .confirm button { min-height: 2.75rem; padding: .5rem 1.25rem; border: 0; background: var(--ink); color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }
-#save:hover, .confirm button:hover { background: #1f4a34; }
-#save:disabled { background: var(--shade); color: var(--soft); cursor: default; }
+.confirm button { min-height: 2.75rem; padding: .5rem 1.25rem; border: 0; background: var(--ink); color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }
+.confirm button:hover { background: #1f4a34; }
 .confirm { width: min(34rem, calc(100% - 2rem)); padding: 1.5rem; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); }
 .confirm::backdrop { background: rgb(18 40 29 / .5); }
 .confirm h2:focus { outline: none; }
@@ -69,5 +68,6 @@ input, textarea { width: 100%; padding: .65rem .75rem; border: 1px solid var(--i
 #agent-app .ns-msg { overflow-wrap: break-word; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
 #agent-app .ns-consent-actions button { white-space: nowrap; }
+#agent-app .ns-consent-actions button.ghost { border-color: var(--ink); color: var(--ink); }
 
 @media (max-width: 60rem) { .assistant-panels { grid-template-columns: minmax(0, 1fr); } }

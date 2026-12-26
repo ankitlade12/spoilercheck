@@ -44,6 +44,8 @@ try {
   step("exact title was sent", cards.length > 0 && cards.every((text) => text.includes(title)));
   const published = `import("./app.js").then(({ desk }) => desk.read().published?.title ?? "nothing")`;
   const button = (label) => `[...document.querySelectorAll("button")].find((node) => node.textContent === "${label}")`;
+  // Reword the title without any save step: the helper must publish what is on screen.
+  await run(`(() => { const box = document.getElementById("title"); box.value = "Handle blank input"; box.dispatchEvent(new Event("input", { bubbles: true })); })()`);
   step("published before asking", await run(published));
   for (const label of ["Keep as draft", "Publish draft"]) {
     await ask("Publish the draft.");

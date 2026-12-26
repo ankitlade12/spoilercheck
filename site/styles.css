@@ -146,6 +146,8 @@ textarea { line-height: 1.5; resize: vertical; white-space: pre; overflow: auto;
 
 .assistant { margin-top: 4rem; padding-top: 1.5rem; border-top: 4px solid var(--ink); }
 .assistant > p { max-width: 70ch; }
+#fix-form :is(input, select, textarea):disabled { background: var(--shade); color: var(--soft); }
+
 #agent-app {
   --ns-font: "Libre Franklin", Arial, sans-serif;
   --ns-bg: #fff; --ns-fg: #161616; --ns-primary: #161616; --ns-accent: #161616;
@@ -182,6 +184,7 @@ textarea { line-height: 1.5; resize: vertical; white-space: pre; overflow: auto;
 #agent-app .ns-msg { overflow-wrap: break-word; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
 #agent-app .ns-consent-actions button { white-space: nowrap; }
+#agent-app .ns-consent-actions button.ghost { border-color: var(--ink); color: var(--ink); }
 
 footer { margin-top: 4rem; padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--rule); color: var(--soft); font-size: .9375rem; }
 footer p { max-width: 70ch; margin: 0; }

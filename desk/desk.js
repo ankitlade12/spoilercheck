@@ -1,7 +1,5 @@
 // The draft commit on Patch Desk. A demo: publishing only changes this page.
 
-const ALREADY = "This draft is already published.";
-
 export class Desk {
   #draft;
   #published = null;
@@ -15,15 +13,13 @@ export class Desk {
   }
 
   edit({ title, message }) {
-    if (this.#published) return { ok: false, reason: ALREADY };
-    if (!title.trim()) return { ok: false, reason: "The title can't be empty." };
-    this.#draft = { title: title.trim(), message: message.trim() };
-    return { ok: true, ...this.read() };
+    if (!this.#published) this.#draft = { title: title.trim(), message: message.trim() };
   }
 
   /** Why publishing would be refused, or an empty string. Changes nothing. */
   refusal() {
-    return this.#published ? ALREADY : "";
+    if (this.#published) return "This draft is already published.";
+    return this.#draft.title ? "" : "The title is empty. Write one first.";
   }
 
   publish() {

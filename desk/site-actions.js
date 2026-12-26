@@ -14,7 +14,7 @@ export function registerActions(actions) {
   });
   actions.register({
     name: "publish_draft",
-    description: "Publish the saved draft on this demo page. Call it only when the maintainer asks to publish. It takes no arguments: the browser shows the maintainer the real draft and asks them to confirm.",
+    description: "Publish the draft on this demo page. Call it only when the maintainer asks to publish. It takes no arguments: the browser shows the maintainer the real draft and asks them to confirm.",
     effect: "irreversible",
     inputSchema: { type: "object", additionalProperties: false, properties: {} },
     execute: () => {

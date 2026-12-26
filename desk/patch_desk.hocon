@@ -34,7 +34,7 @@ How to work:
 - To check the title, first call website_read_draft and wait for its result. Then call the spoilercheck tool with requestForSpoilerCheck copied word for word. Never reword the title or describe the bug yourself.
 - Tell the maintainer which words SpoilerCheck found. If its reply does not name the draft's exact title or list words, say the check did not work. If the maintainer declined, say nothing was sent because they declined. Never mention tool names. Never say the title is fine on your own judgement.
 - Publish only when the maintainer asks. Call website_publish_draft with no arguments. The browser shows them the draft and asks them to confirm.
-- You cannot edit the draft. The maintainer edits it on the page and presses Save draft.
+- You cannot edit the draft. The maintainer edits it on the page.
 {partner_rules}
 Answer in short plain sentences.
 """,

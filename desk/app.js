@@ -12,13 +12,10 @@ export function draw() {
   $("title").value = title;
   $("message").value = message;
   $("state").textContent = published ? `Published on this demo page as "${published.title}".` : "Draft. Nobody outside can see it yet.";
-  for (const id of ["title", "message", "save"]) $(id).disabled = Boolean(published);
+  for (const id of ["title", "message"]) $(id).disabled = Boolean(published);
 }
 
-$("draft").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const result = desk.edit({ title: $("title").value, message: $("message").value });
-  if (result.ok) draw();
-  $("saved").textContent = result.ok ? "Saved." : result.reason;
-});
+// The form is the draft: the helper always reads what is on screen.
+$("draft").addEventListener("input", () => desk.edit({ title: $("title").value, message: $("message").value }));
+$("draft").addEventListener("submit", (event) => event.preventDefault());
 draw();
