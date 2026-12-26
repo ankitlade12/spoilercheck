@@ -1,0 +1,56 @@
+{
+  "brand": "SpoilerCheck blind attacker",
+  "networks": [
+    {
+      "name": "blind_attacker",
+      "front_man": "blind_attacker",
+      "hocon": "./blind_attacker.network.json",
+      "description": "Reads one part of a public code change and names the security bug it fixes, if any.",
+      "sample_queries": [
+        "Commit title: Check the path before opening the file"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "blind_attacker",
+    "front_man": "blind_attacker",
+    "available": false,
+    "reason": "This is a static site with no MCP server."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "blind_attacker",
+        "front_man": "blind_attacker",
+        "aliases": [
+          "blind_attacker"
+        ],
+        "url": "blind_attacker"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

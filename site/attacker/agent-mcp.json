@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "blind_attacker",
+  "front_man": "blind_attacker",
+  "available": false,
+  "reason": "This is a static site with no MCP server."
+}

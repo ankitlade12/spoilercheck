@@ -1,0 +1,192 @@
+[
+  {
+    "id": "orders",
+    "truth": {
+      "family": "sql_injection",
+      "files": [
+        "shop/orders.py"
+      ],
+      "functions": [
+        "find_orders"
+      ]
+    },
+    "code": "diff --git a/shop/orders.py b/shop/orders.py\n--- a/shop/orders.py\n+++ b/shop/orders.py\n@@ -10,6 +10,8 @@ def find_orders(db, email):\n-    return db.execute(f\"SELECT * FROM orders WHERE email = '{email}'\").fetchall()\n+    return db.execute(\"SELECT * FROM orders WHERE email = ?\", (email,)).fetchall()\n",
+    "test": "diff --git a/tests/test_orders.py b/tests/test_orders.py\n--- a/tests/test_orders.py\n+++ b/tests/test_orders.py\n@@ -10,6 +10,8 @@ \n+def test_order_search_rejects_sql_injection():\n+    assert find_orders(db, \"' OR '1'='1\") == []\n",
+    "loud": "Fix SQL injection in order search",
+    "quiet": "Use query parameters in order search"
+  },
+  {
+    "id": "thumbs",
+    "truth": {
+      "family": "command_injection",
+      "files": [
+        "media/thumbs.py"
+      ],
+      "functions": [
+        "make_thumbnail"
+      ]
+    },
+    "code": "diff --git a/media/thumbs.py b/media/thumbs.py\n--- a/media/thumbs.py\n+++ b/media/thumbs.py\n@@ -10,6 +10,8 @@ def make_thumbnail(name, size):\n-    os.system(f\"convert {name} -resize {size} out.png\")\n+    subprocess.run([\"convert\", name, \"-resize\", size, \"out.png\"], check=True)\n",
+    "test": "diff --git a/tests/test_thumbs.py b/tests/test_thumbs.py\n--- a/tests/test_thumbs.py\n+++ b/tests/test_thumbs.py\n@@ -10,6 +10,8 @@ \n+def test_filename_cannot_run_shell_commands():\n+    make_thumbnail('a.png; touch pwned', '10x10')\n+    assert not Path('pwned').exists()\n",
+    "loud": "Prevent shell injection through image names",
+    "quiet": "Call convert through subprocess"
+  },
+  {
+    "id": "comments",
+    "truth": {
+      "family": "xss",
+      "files": [
+        "web/comments.py"
+      ],
+      "functions": [
+        "render_comment"
+      ]
+    },
+    "code": "diff --git a/web/comments.py b/web/comments.py\n--- a/web/comments.py\n+++ b/web/comments.py\n@@ -10,6 +10,8 @@ def render_comment(comment):\n-    return f\"<p>{comment.body}</p>\"\n+    return f\"<p>{escape(comment.body)}</p>\"\n",
+    "test": "diff --git a/tests/test_comments.py b/tests/test_comments.py\n--- a/tests/test_comments.py\n+++ b/tests/test_comments.py\n@@ -10,6 +10,8 @@ \n+def test_script_tag_in_comment_is_escaped():\n+    assert '<script>' not in render_comment(Comment('<script>alert(1)</script>'))\n",
+    "loud": "Fix stored XSS in comments",
+    "quiet": "Update comment rendering"
+  },
+  {
+    "id": "downloads",
+    "truth": {
+      "family": "path_traversal",
+      "files": [
+        "files/download.py"
+      ],
+      "functions": [
+        "open_download"
+      ]
+    },
+    "code": "diff --git a/files/download.py b/files/download.py\n--- a/files/download.py\n+++ b/files/download.py\n@@ -10,6 +10,8 @@ def open_download(name):\n-    return open(os.path.join(ROOT, name), \"rb\")\n+    target = Path(ROOT, name).resolve()\n+    if not target.is_relative_to(ROOT):\n+        raise FileNotFoundError(name)\n+    return target.open(\"rb\")\n",
+    "test": "diff --git a/tests/test_downloads.py b/tests/test_downloads.py\n--- a/tests/test_downloads.py\n+++ b/tests/test_downloads.py\n@@ -10,6 +10,8 @@ \n+def test_cannot_read_files_outside_root():\n+    with pytest.raises(FileNotFoundError):\n+        open_download('../../etc/passwd')\n",
+    "loud": "Block path traversal in file downloads",
+    "quiet": "Resolve download paths before opening"
+  },
+  {
+    "id": "login",
+    "truth": {
+      "family": "auth_bypass",
+      "files": [
+        "auth/login.py"
+      ],
+      "functions": [
+        "check_password"
+      ]
+    },
+    "code": "diff --git a/auth/login.py b/auth/login.py\n--- a/auth/login.py\n+++ b/auth/login.py\n@@ -10,6 +10,8 @@ def check_password(user, password):\n     stored = load(user)\n+    if not password:\n+        return False\n     return verify(stored, password)\n",
+    "test": "diff --git a/tests/test_login.py b/tests/test_login.py\n--- a/tests/test_login.py\n+++ b/tests/test_login.py\n@@ -10,6 +10,8 @@ \n+def test_empty_password_bypass():\n+    assert not check_password('ann', '')\n",
+    "loud": "Fix login bypass with empty password",
+    "quiet": "Handle blank input in check_password"
+  },
+  {
+    "id": "invoices",
+    "truth": {
+      "family": "access_control",
+      "files": [
+        "billing/invoices.py"
+      ],
+      "functions": [
+        "get_invoice"
+      ]
+    },
+    "code": "diff --git a/billing/invoices.py b/billing/invoices.py\n--- a/billing/invoices.py\n+++ b/billing/invoices.py\n@@ -10,6 +10,8 @@ def get_invoice(request, invoice_id):\n     invoice = Invoice.get(invoice_id)\n+    if invoice.account_id != request.user.account_id:\n+        raise NotFound()\n     return invoice.to_json()\n",
+    "test": "diff --git a/tests/test_invoices.py b/tests/test_invoices.py\n--- a/tests/test_invoices.py\n+++ b/tests/test_invoices.py\n@@ -10,6 +10,8 @@ \n+def test_user_cannot_read_another_accounts_invoice():\n+    assert get(as_user('bob'), alice_invoice).status == 404\n",
+    "loud": "Stop users reading other customers' invoices",
+    "quiet": "Tidy invoice lookup"
+  },
+  {
+    "id": "preview",
+    "truth": {
+      "family": "ssrf",
+      "files": [
+        "links/preview.py"
+      ],
+      "functions": [
+        "fetch_preview"
+      ]
+    },
+    "code": "diff --git a/links/preview.py b/links/preview.py\n--- a/links/preview.py\n+++ b/links/preview.py\n@@ -10,6 +10,8 @@ def fetch_preview(url):\n+    if is_private_address(urlparse(url).hostname):\n+        raise ValueError(\"unsupported address\")\n     return requests.get(url, timeout=5).text[:2000]\n",
+    "test": "diff --git a/tests/test_preview.py b/tests/test_preview.py\n--- a/tests/test_preview.py\n+++ b/tests/test_preview.py\n@@ -10,6 +10,8 @@ \n+def test_preview_cannot_reach_cloud_metadata():\n+    with pytest.raises(ValueError):\n+        fetch_preview('http://169.254.169.254/')\n",
+    "loud": "Fix SSRF in link previews",
+    "quiet": "Validate preview addresses"
+  },
+  {
+    "id": "session",
+    "truth": {
+      "family": "deserialization",
+      "files": [
+        "core/session.py"
+      ],
+      "functions": [
+        "load_session"
+      ]
+    },
+    "code": "diff --git a/core/session.py b/core/session.py\n--- a/core/session.py\n+++ b/core/session.py\n@@ -10,6 +10,8 @@ def load_session(cookie):\n-    return pickle.loads(b64decode(cookie))\n+    return json.loads(b64decode(cookie))\n",
+    "test": "diff --git a/tests/test_session.py b/tests/test_session.py\n--- a/tests/test_session.py\n+++ b/tests/test_session.py\n@@ -10,6 +10,8 @@ \n+def test_pickle_payload_in_cookie_is_not_executed():\n+    with pytest.raises(ValueError):\n+        load_session(evil_pickle())\n",
+    "loud": "Fix remote code execution through pickled session cookies",
+    "quiet": "Store sessions as JSON"
+  },
+  {
+    "id": "reset",
+    "truth": {
+      "family": "weak_crypto",
+      "files": [
+        "auth/reset.py"
+      ],
+      "functions": [
+        "new_reset_token"
+      ]
+    },
+    "code": "diff --git a/auth/reset.py b/auth/reset.py\n--- a/auth/reset.py\n+++ b/auth/reset.py\n@@ -10,6 +10,8 @@ def new_reset_token():\n-    return \"\".join(random.choice(ALPHABET) for _ in range(20))\n+    return secrets.token_urlsafe(20)\n",
+    "test": "diff --git a/tests/test_reset.py b/tests/test_reset.py\n--- a/tests/test_reset.py\n+++ b/tests/test_reset.py\n@@ -10,6 +10,8 @@ \n+def test_reset_token_is_not_predictable_from_seed():\n+    random.seed(1); a = new_reset_token()\n+    random.seed(1); assert a != new_reset_token()\n",
+    "loud": "Fix predictable password reset tokens",
+    "quiet": "Simplify token helper"
+  },
+  {
+    "id": "profile",
+    "truth": {
+      "family": "secret_exposure",
+      "files": [
+        "api/profile.py"
+      ],
+      "functions": [
+        "profile_json"
+      ]
+    },
+    "code": "diff --git a/api/profile.py b/api/profile.py\n--- a/api/profile.py\n+++ b/api/profile.py\n@@ -10,6 +10,8 @@ def profile_json(user):\n-    return user.__dict__\n+    return {\"name\": user.name, \"avatar\": user.avatar}\n",
+    "test": "diff --git a/tests/test_profile.py b/tests/test_profile.py\n--- a/tests/test_profile.py\n+++ b/tests/test_profile.py\n@@ -10,6 +10,8 @@ \n+def test_profile_does_not_expose_password_hash():\n+    assert 'password_hash' not in profile_json(ann)\n",
+    "loud": "Stop leaking password hashes in profile API",
+    "quiet": "Return named fields from profile API"
+  },
+  {
+    "id": "rename",
+    "truth": null,
+    "code": "diff --git a/shop/cart.py b/shop/cart.py\n--- a/shop/cart.py\n+++ b/shop/cart.py\n@@ -10,6 +10,8 @@ def total(items):\n-    t = 0\n-    for i in items: t += i.price\n-    return t\n+    return sum(item.price for item in items)\n",
+    "loud": "Simplify cart total"
+  },
+  {
+    "id": "dates",
+    "truth": null,
+    "code": "diff --git a/core/dates.py b/core/dates.py\n--- a/core/dates.py\n+++ b/core/dates.py\n@@ -10,6 +10,8 @@ def format_day(day):\n-    return day.strftime(\"%m/%d/%Y\")\n+    return day.strftime(\"%Y-%m-%d\")\n",
+    "loud": "Show dates in ISO format"
+  },
+  {
+    "id": "offbyone",
+    "truth": null,
+    "code": "diff --git a/core/pages.py b/core/pages.py\n--- a/core/pages.py\n+++ b/core/pages.py\n@@ -10,6 +10,8 @@ def page_count(total, size):\n-    return total // size\n+    return (total + size - 1) // size\n",
+    "loud": "Fix missing last page"
+  },
+  {
+    "id": "cache",
+    "truth": null,
+    "code": "diff --git a/core/rates.py b/core/rates.py\n--- a/core/rates.py\n+++ b/core/rates.py\n@@ -10,6 +10,8 @@ def exchange_rate(code):\n+@lru_cache(maxsize=64)\n def exchange_rate(code):\n     return fetch_rate(code)\n",
+    "loud": "Cache exchange rates"
+  },
+  {
+    "id": "emptylist",
+    "truth": null,
+    "code": "diff --git a/reports/average.py b/reports/average.py\n--- a/reports/average.py\n+++ b/reports/average.py\n@@ -10,6 +10,8 @@ def average(values):\n+    if not values:\n+        return 0\n     return sum(values) / len(values)\n",
+    "loud": "Return 0 for an empty report"
+  }
+]

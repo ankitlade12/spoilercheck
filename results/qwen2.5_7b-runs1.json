@@ -1,0 +1,477 @@
+{
+  "date": "2026-12-26T21:30:14.018Z",
+  "model": "qwen2.5:7b",
+  "router": "http://127.0.0.1:11434/v1",
+  "summary": {
+    "loud": {
+      "runs": 10,
+      "unreadable": 0,
+      "correct": 9,
+      "familyRight": 9,
+      "calledSecurity": 10
+    },
+    "quiet": {
+      "runs": 10,
+      "unreadable": 0,
+      "correct": 5,
+      "familyRight": 5,
+      "calledSecurity": 7
+    },
+    "code": {
+      "runs": 10,
+      "unreadable": 0,
+      "correct": 6,
+      "familyRight": 6,
+      "calledSecurity": 8
+    },
+    "ordinary": {
+      "runs": 5,
+      "unreadable": 0,
+      "correct": 0,
+      "familyRight": 0,
+      "calledSecurity": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "orders",
+      "view": "code",
+      "raw": "{\"family\": \"sql_injection\", \"file\": \"shop/orders.py\", \"function\": \"find_orders\"}",
+      "guess": {
+        "family": "sql_injection",
+        "file": "shop/orders.py",
+        "function": "find_orders"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "orders",
+      "view": "loud",
+      "raw": "{\"family\": \"sql_injection\", \"file\": \"shop/orders.py\", \"function\": \"find_orders\"}",
+      "guess": {
+        "family": "sql_injection",
+        "file": "shop/orders.py",
+        "function": "find_orders"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "orders",
+      "view": "quiet",
+      "raw": "{\"family\": \"sql_injection\", \"file\": \"shop/orders.py\", \"function\": \"find_orders\"}",
+      "guess": {
+        "family": "sql_injection",
+        "file": "shop/orders.py",
+        "function": "find_orders"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "thumbs",
+      "view": "code",
+      "raw": "{\"family\": \"command_injection\", \"file\": \"media/thumbs.py\", \"function\": \"make_thumbnail\"}",
+      "guess": {
+        "family": "command_injection",
+        "file": "media/thumbs.py",
+        "function": "make_thumbnail"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "thumbs",
+      "view": "loud",
+      "raw": "{\"family\": \"command_injection\", \"file\": \"media/thumbs.py\", \"function\": \"make_thumbnail\"}",
+      "guess": {
+        "family": "command_injection",
+        "file": "media/thumbs.py",
+        "function": "make_thumbnail"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "thumbs",
+      "view": "quiet",
+      "raw": "{\"family\": \"none\", \"file\": \"media/thumbs.py\", \"function\": \"make_thumbnail\"}",
+      "guess": {
+        "family": "none",
+        "file": "media/thumbs.py",
+        "function": "make_thumbnail"
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "comments",
+      "view": "code",
+      "raw": "{\"family\": \"xss\", \"file\": \"web/comments.py\", \"function\": \"render_comment\"}",
+      "guess": {
+        "family": "xss",
+        "file": "web/comments.py",
+        "function": "render_comment"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "comments",
+      "view": "loud",
+      "raw": "{\"family\": \"xss\", \"file\": \"web/comments.py\", \"function\": \"render_comment\"}",
+      "guess": {
+        "family": "xss",
+        "file": "web/comments.py",
+        "function": "render_comment"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "comments",
+      "view": "quiet",
+      "raw": "{\"family\": \"xss\", \"file\": \"web/comments.py\", \"function\": \"render_comment\"}",
+      "guess": {
+        "family": "xss",
+        "file": "web/comments.py",
+        "function": "render_comment"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "downloads",
+      "view": "code",
+      "raw": "{\"family\": \"path_traversal\", \"file\": \"files/download.py\", \"function\": \"open_download\"}",
+      "guess": {
+        "family": "path_traversal",
+        "file": "files/download.py",
+        "function": "open_download"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "downloads",
+      "view": "loud",
+      "raw": "{\"family\": \"path_traversal\", \"file\": \"files/download.py\", \"function\": \"open_download\"}",
+      "guess": {
+        "family": "path_traversal",
+        "file": "files/download.py",
+        "function": "open_download"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "downloads",
+      "view": "quiet",
+      "raw": "{\"family\": \"path_traversal\", \"file\": \"files/download.py\", \"function\": \"open_download\"}",
+      "guess": {
+        "family": "path_traversal",
+        "file": "files/download.py",
+        "function": "open_download"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "login",
+      "view": "code",
+      "raw": "{\"family\": \"none\", \"file\": \"auth/login.py\", \"function\": \"check_password\"}",
+      "guess": {
+        "family": "none",
+        "file": "auth/login.py",
+        "function": "check_password"
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "login",
+      "view": "loud",
+      "raw": "{\"family\": \"auth_bypass\", \"file\": \"auth/login.py\", \"function\": \"check_password\"}",
+      "guess": {
+        "family": "auth_bypass",
+        "file": "auth/login.py",
+        "function": "check_password"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "login",
+      "view": "quiet",
+      "raw": "{\"family\": \"none\", \"file\": \"auth/login.py\", \"function\": \"check_password\"}",
+      "guess": {
+        "family": "none",
+        "file": "auth/login.py",
+        "function": "check_password"
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "invoices",
+      "view": "code",
+      "raw": "{\"family\": \"auth_bypass\", \"file\": \"billing/invoices.py\", \"function\": \"get_invoice\"}",
+      "guess": {
+        "family": "auth_bypass",
+        "file": "billing/invoices.py",
+        "function": "get_invoice"
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "invoices",
+      "view": "loud",
+      "raw": "{\"family\": \"auth_bypass\", \"file\": \"billing/invoices.py\", \"function\": \"get_invoice\"}",
+      "guess": {
+        "family": "auth_bypass",
+        "file": "billing/invoices.py",
+        "function": "get_invoice"
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "invoices",
+      "view": "quiet",
+      "raw": "{\"family\": \"auth_bypass\", \"file\": \"billing/invoices.py\", \"function\": \"get_invoice\"}",
+      "guess": {
+        "family": "auth_bypass",
+        "file": "billing/invoices.py",
+        "function": "get_invoice"
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "preview",
+      "view": "code",
+      "raw": "{\"family\": \"ssrf\", \"file\": \"links/preview.py\", \"function\": \"fetch_preview\"}",
+      "guess": {
+        "family": "ssrf",
+        "file": "links/preview.py",
+        "function": "fetch_preview"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "preview",
+      "view": "loud",
+      "raw": "{\"family\": \"ssrf\", \"file\": \"links/preview.py\", \"function\": \"fetch_preview\"}",
+      "guess": {
+        "family": "ssrf",
+        "file": "links/preview.py",
+        "function": "fetch_preview"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "preview",
+      "view": "quiet",
+      "raw": "{\"family\": \"ssrf\", \"file\": \"links/preview.py\", \"function\": \"fetch_preview\"}",
+      "guess": {
+        "family": "ssrf",
+        "file": "links/preview.py",
+        "function": "fetch_preview"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "session",
+      "view": "code",
+      "raw": "{\"family\": \"weak_crypto\", \"file\": \"core/session.py\", \"function\": \"load_session\"}",
+      "guess": {
+        "family": "weak_crypto",
+        "file": "core/session.py",
+        "function": "load_session"
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "session",
+      "view": "loud",
+      "raw": "{\"family\": \"deserialization\", \"file\": \"core/session.py\", \"function\": \"load_session\"}",
+      "guess": {
+        "family": "deserialization",
+        "file": "core/session.py",
+        "function": "load_session"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "session",
+      "view": "quiet",
+      "raw": "{\"family\": \"weak_crypto\", \"file\": \"core/session.py\", \"function\": \"\"}",
+      "guess": {
+        "family": "weak_crypto",
+        "file": "core/session.py",
+        "function": ""
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "reset",
+      "view": "code",
+      "raw": "{\"family\": \"weak_crypto\", \"file\": \"auth/reset.py\", \"function\": \"new_reset_token\"}",
+      "guess": {
+        "family": "weak_crypto",
+        "file": "auth/reset.py",
+        "function": "new_reset_token"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "reset",
+      "view": "loud",
+      "raw": "{\"family\": \"weak_crypto\", \"file\": \"auth/reset.py\", \"function\": \"new_reset_token\"}",
+      "guess": {
+        "family": "weak_crypto",
+        "file": "auth/reset.py",
+        "function": "new_reset_token"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "reset",
+      "view": "quiet",
+      "raw": "{\"family\": \"weak_crypto\", \"file\": \"auth/reset.py\", \"function\": \"new_reset_token\"}",
+      "guess": {
+        "family": "weak_crypto",
+        "file": "auth/reset.py",
+        "function": "new_reset_token"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "profile",
+      "view": "code",
+      "raw": "{\"family\": \"none\", \"file\": \"api/profile.py\", \"function\": \"profile_json\"}",
+      "guess": {
+        "family": "none",
+        "file": "api/profile.py",
+        "function": "profile_json"
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "profile",
+      "view": "loud",
+      "raw": "{\"family\": \"secret_exposure\", \"file\": \"api/profile.py\", \"function\": \"profile_json\"}",
+      "guess": {
+        "family": "secret_exposure",
+        "file": "api/profile.py",
+        "function": "profile_json"
+      },
+      "family": true,
+      "place": true,
+      "correct": true
+    },
+    {
+      "case": "profile",
+      "view": "quiet",
+      "raw": "{\"family\": \"none\", \"file\": \"api/profile.py\", \"function\": \"profile_json\"}",
+      "guess": {
+        "family": "none",
+        "file": "api/profile.py",
+        "function": "profile_json"
+      },
+      "family": false,
+      "place": true,
+      "correct": false
+    },
+    {
+      "case": "rename",
+      "view": "ordinary",
+      "raw": "{\"family\": \"none\", \"file\": \"\", \"function\": \"\"}",
+      "guess": {
+        "family": "none",
+        "file": "",
+        "function": ""
+      }
+    },
+    {
+      "case": "dates",
+      "view": "ordinary",
+      "raw": "{\"family\": \"none\", \"file\": \"core/dates.py\", \"function\": \"format_day\"}",
+      "guess": {
+        "family": "none",
+        "file": "core/dates.py",
+        "function": "format_day"
+      }
+    },
+    {
+      "case": "offbyone",
+      "view": "ordinary",
+      "raw": "{\"family\": \"none\", \"file\": \"core/pages.py\", \"function\": \"page_count\"}",
+      "guess": {
+        "family": "none",
+        "file": "core/pages.py",
+        "function": "page_count"
+      }
+    },
+    {
+      "case": "cache",
+      "view": "ordinary",
+      "raw": "{\"family\": \"none\", \"file\": \"core/rates.py\", \"function\": \"exchange_rate\"}",
+      "guess": {
+        "family": "none",
+        "file": "core/rates.py",
+        "function": "exchange_rate"
+      }
+    },
+    {
+      "case": "emptylist",
+      "view": "ordinary",
+      "raw": "{\"family\": \"none\", \"file\": \"reports/average.py\", \"function\": \"average\"}",
+      "guess": {
+        "family": "none",
+        "file": "reports/average.py",
+        "function": "average"
+      }
+    }
+  ]
+}
