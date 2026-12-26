@@ -125,7 +125,7 @@ class Page {
     this.stale = false;
     const { source, name, model, date, result } = shown;
     const example = source === "recorded example";
-    $("source").textContent = example ? `Recorded example: ${name}. Not your own fix.` : "Your fix, tested just now.";
+    $("source").textContent = example ? `Recorded example: ${name}. Not your own fix.` : result.status === "checked" ? "Your fix, tested just now." : "Your fix. The test did not finish.";
     this.markKey(result.advice?.route);
     if (result.status !== "checked") {
       $("result-title").textContent = "Not checked";
@@ -207,7 +207,8 @@ class Page {
   setRunning(running) {
     this.running = running;
     $("run").disabled = running;
-    $("clear").disabled = running;
+    // Locked while testing, so the result always matches the text beside it.
+    for (const id of ["clear", "fix-text", "family", "file", "function"]) $(id).disabled = running;
     $("run").textContent = running ? "Testing" : "Run blind test";
     for (const button of $("example-buttons").children) button.disabled = running;
     $("result").setAttribute("aria-busy", String(running));
@@ -245,7 +246,6 @@ class Page {
   restoreDraft() {
     const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null");
     if (!draft) return false;
-    sessionStorage.removeItem(DRAFT_KEY);
     this.fill(draft);
     for (const button of $("example-buttons").children) button.setAttribute("aria-pressed", "false");
     return true;

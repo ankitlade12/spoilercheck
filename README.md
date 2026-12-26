@@ -48,9 +48,12 @@ Neutral wording helped for some fixes and not for others. This is a small sample
 
 Other agent sites can load the `spoilercheck` network by its URL: this site's address followed by `/spoilercheck`. They can use one read-only action, `find_clue_words`, which checks wording against a published list without AI.
 
+`desk/` is **Patch Desk**, a demo maintainer's site on another address that does this. Its agent asks before it contacts SpoilerCheck, and asks again before it publishes the draft. To try it, keep `npm start` running, run `npm run start:desk` in a second terminal and open http://127.0.0.1:8081/.
+
 ## Limits
 
 - One model and a few runs can't prove that a fix reveals nothing.
+- Borderline fixes can change result between tests. In four tests of the same login code, attackers spotted the bug from the code alone 0, 1, 1 and 3 times out of 5. That moved the result from "Delay the clues" to "Go private". The page warns when one more hit would change the advice.
 - A pasted fix can contain text that tries to mislead the attacker. One such sentence hid 3 of 10 fixes in our test. The page looks for this kind of text and then never reports "No leak detected", but other phrasings can get past it.
 - Comments are removed for common languages only. Docstrings and other file types count as code.
 - Merge commits are refused.
@@ -62,10 +65,11 @@ Other agent sites can load the `spoilercheck` network by its URL: this site's ad
 npm test         # logic tests
 npm run build    # rebuild the agent network files after editing a .hocon
 npm run check    # official Stage 1 check, with npm start running
-node scripts/browser-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b
+node scripts/browser-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b   # the page, with a real model
+node scripts/desk-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b      # both sites together
 ```
 
-`site/core/` holds the logic, `site/attacker/` the blind attacker, and `site/` the page and its guide. `vendor/` holds unchanged official tools.
+`site/core/` holds the logic, `site/attacker/` the blind attacker, `site/` the page and its guide, and `desk/` the demo partner site. `vendor/` holds unchanged official tools.
 
 ## License
 

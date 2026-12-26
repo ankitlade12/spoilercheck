@@ -1,41 +1,12 @@
 // Drives the real page in Chrome the way a visitor would, with a real model.
 //   node scripts/browser-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b
 // Needs `npm start` running. Uses Chrome's DevTools protocol, so there is nothing to install.
-import { spawn } from "node:child_process";
-import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { writeFile } from "node:fs/promises";
+import { openChrome, sleep } from "./chrome.mjs";
 
 const [router, model, url = "http://localhost:8080/"] = process.argv.slice(2);
-const chrome = spawn(process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  ["--headless=new", "--remote-debugging-port=9333", "--no-first-run", `--user-data-dir=${await mkdtemp(join(tmpdir(), "sc-"))}`, "about:blank"], { stdio: "ignore" });
-const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const { send, run, until, errors, close } = await openChrome(9333);
 try {
-  let target;
-  for (let i = 0; i < 40 && !target; i += 1) {
-    await sleep(250);
-    target = await fetch("http://127.0.0.1:9333/json").then((r) => r.json()).then((list) => list.find((t) => t.type === "page")).catch(() => null);
-  }
-  const socket = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((done) => { socket.onopen = done; });
-  let id = 0;
-  const waiting = new Map();
-  const errors = [];
-  socket.onmessage = ({ data }) => {
-    const message = JSON.parse(data);
-    if (message.id) waiting.get(message.id)?.(message.result);
-    if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails.exception?.description);
-  };
-  const send = (method, params = {}) => new Promise((done) => { waiting.set(++id, done); socket.send(JSON.stringify({ id, method, params })); });
-  const run = async (expression) => {
-    const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? "page error");
-    return result.value;
-  };
-  const until = async (expression, seconds) => {
-    for (let i = 0; i < seconds * 4; i += 1) { if (await run(expression).catch(() => false)) return; await sleep(250); }
-    throw new Error(`Timed out: ${expression}`);
-  };
   const title = "document.getElementById('result-title').textContent";
   const step = (name, value) => console.log(`${name}: ${value}`);
 
@@ -47,8 +18,6 @@ try {
     await writeFile(new URL(`../.impeccable/review/${name}.png`, import.meta.url), Buffer.from(data, "base64"));
   };
 
-  await send("Runtime.enable");
-  await send("Page.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url });
   await until(`document.querySelector("#example-buttons button") && !!document.querySelector("#ns-key")`, 15);
@@ -80,6 +49,7 @@ try {
   await capture("after-run");
   await run(`document.getElementById("fix-text").dispatchEvent(new Event("input", { bubbles: true }))`);
   step("after an edit", await run(`document.getElementById("source").textContent`));
+  await capture("after-edit");
   await run(`import("./app.js").then(({ page }) => page.show({ ...page.shown, result: { status: "not_checked", reason: "HTTP 429: too many requests" } }))`);
   await capture("not-checked");
   await run(`document.getElementById("clear").click()`);
@@ -91,7 +61,6 @@ try {
   await capture("mobile", 390, true);
   step("sideways scroll at 390", await run(`document.documentElement.scrollWidth > innerWidth`));
   step("page errors", errors.length ? errors.join("\n") : "none");
-  socket.close();
 } finally {
-  chrome.kill();
+  close();
 }

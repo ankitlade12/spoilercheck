@@ -171,6 +171,12 @@ textarea { line-height: 1.5; resize: vertical; white-space: pre; overflow: auto;
 #agent-app .ns-devtoggle { font-size: 0; }
 #agent-app .ns-devtoggle::after { content: "Technical trace"; font-size: .875rem; }
 #agent-app [id^="ns-connect-"] { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+#agent-app :is(button, input, select, textarea) { font-family: inherit; }
+#agent-app :is(.ns-hint, .ns-in-use) { font-size: .875rem; }
+#agent-app .ns-hint.warn { color: var(--ink); }
+#agent-app :is(.ns-agents, .ns-anode) { border-radius: 0; }
+#agent-app .ns-agents h3 { color: var(--ink); font-size: .9375rem; letter-spacing: 0; text-transform: none; }
+#agent-app .ns-aicon { display: none; }
 .settings { margin-top: 1rem; border: 1px solid var(--ink); }
 .settings > summary { padding: .8rem 1rem; font-weight: 700; cursor: pointer; }
 #agent-app .ns-msg { overflow-wrap: break-word; }

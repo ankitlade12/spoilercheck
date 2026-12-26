@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patch Desk: a demo project that asks before it publishes</title>
+  <meta name="description" content="A demo maintainer's page whose agent asks SpoilerCheck about a security fix before publishing it.">
+  <link rel="icon" href="data:,">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Patch Desk</h1>
+      <p>A made-up project with a security fix waiting to go out. Its agent asks <a id="partner-link" href="http://localhost:8080/">SpoilerCheck</a>, a separate website, whether the wording gives the bug away.</p>
+    </header>
+    <form id="draft">
+      <h2>Draft commit</h2>
+      <label for="title">Title</label>
+      <input id="title" autocomplete="off" maxlength="200">
+      <label for="message">Message</label>
+      <textarea id="message" rows="3" maxlength="2000"></textarea>
+      <div class="actions"><button id="save">Save draft</button><span id="saved" role="status"></span></div>
+      <p id="state" role="status"></p>
+    </form>
+    <section id="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the release helper</h2>
+      <p>Try: "Ask SpoilerCheck if my title gives the bug away." You approve before anything goes to the other site, and again before the draft is published.</p>
+      <p class="hint">Your messages and this draft go to the AI provider you choose. SpoilerCheck's agents also run in this browser, on the same key. This is demo data; nothing is published anywhere.</p>
+      <p id="assistant-status" role="status">Connecting the helper. If this message stays, it could not load.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <details class="settings" open><summary>AI model settings</summary><div data-ns-slot="settings"></div></details>
+        <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

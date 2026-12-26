@@ -1,0 +1,73 @@
+/* Patch Desk: a plain project page, clearly a different site from SpoilerCheck. */
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("fonts/libre-franklin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root { --paper: #fff; --shade: #eef3f0; --ink: #12281d; --soft: #4a5a51; --rule: #b4c0b9; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--shade); color: var(--ink); font: 400 1rem/1.55 "Libre Franklin", Arial, sans-serif; accent-color: var(--ink); }
+::selection { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 3px solid #1f7a4d; outline-offset: 2px; }
+main { max-width: 60rem; margin-inline: auto; padding: 2rem 1rem 4rem; }
+h1, h2 { line-height: 1.15; letter-spacing: -.02em; margin: 0; }
+h1 { font-size: 2rem; } h2 { font-size: 1.375rem; }
+p { max-width: 70ch; } a { color: inherit; }
+#draft { margin-top: 1.5rem; padding: 1.5rem; background: var(--paper); }
+#assistant { margin-top: 2.5rem; }
+label { display: block; margin-top: 1rem; font-weight: 650; }
+input, textarea { width: 100%; padding: .65rem .75rem; border: 1px solid var(--ink); background: var(--paper); color: inherit; font: inherit; }
+:disabled { background: var(--shade); color: var(--soft); }
+.actions { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+#save, .confirm button { min-height: 2.75rem; padding: .5rem 1.25rem; border: 0; background: var(--ink); color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }
+#save:hover, .confirm button:hover { background: #1f4a34; }
+#save:disabled { background: var(--shade); color: var(--soft); cursor: default; }
+.confirm { width: min(34rem, calc(100% - 2rem)); padding: 1.5rem; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); }
+.confirm::backdrop { background: rgb(18 40 29 / .5); }
+.confirm h2:focus { outline: none; }
+.confirm p { overflow-wrap: anywhere; }
+.draft-title { font-weight: 700; }
+.confirm button.quiet { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); }
+.confirm button.quiet:hover { background: var(--shade); }
+#state { margin-bottom: 0; font-weight: 650; }
+.hint { color: var(--soft); font-size: .9375rem; }
+#agent-app {
+  --ns-font: "Libre Franklin", Arial, sans-serif;
+  --ns-bg: #fff; --ns-fg: #12281d; --ns-primary: #12281d; --ns-accent: #12281d;
+  --ns-border: #b9bdc2; --ns-panelbg: #fff; --ns-msgbg: #f1f2f2; --ns-muted: #50545a;
+}
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1rem; margin-top: 1rem; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 34rem; }
+
+/* From the official template: keep this site's form rules out of the runtime's controls. */
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app :is(input, select, textarea) { margin-top: 0; }
+#agent-app textarea { white-space: pre-wrap; }
+#agent-app input:is([type="checkbox"], [type="radio"]) { width: auto; min-height: 0; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app button { margin: 0; }
+#agent-app .ns-title, #agent-app .ns-settings-body > summary { display: none; }
+#agent-app :is(button, input, select, textarea, .ns-llmbadge, .ns-msg, .ns-consent, .ns-linker, .ns-key-help, .ns-key-providers a, .ns-chat, .ns-panel) { border-radius: 0; }
+#agent-app :is(p, label, span, small, a, li, summary, button, input, select, textarea, .ns-llmbadge, .ns-msg, .ns-key-help) { font-size: .875rem; }
+#agent-app :is(button, select, input:not([type="checkbox"], [type="radio"])) { min-height: 2.75rem; }
+#agent-app :is(.ns-llmbadge, .ns-key-help, .ns-consent, .ns-linker) { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+#agent-app :is(input, select, textarea) { border-color: var(--ink); }
+#agent-app .ns-devtoggle { font-size: 0; }
+#agent-app .ns-devtoggle::after { content: "Technical trace"; font-size: .875rem; }
+#agent-app [id^="ns-connect-"] { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+#agent-app :is(button, input, select, textarea) { font-family: inherit; }
+#agent-app :is(.ns-hint, .ns-in-use) { font-size: .875rem; }
+#agent-app .ns-hint.warn { color: var(--ink); }
+#agent-app :is(.ns-agents, .ns-anode) { border-radius: 0; }
+#agent-app .ns-agents h3 { color: var(--ink); font-size: .9375rem; letter-spacing: 0; text-transform: none; }
+#agent-app .ns-aicon { display: none; }
+.settings { margin-top: 1rem; border: 1px solid var(--ink); }
+.settings > summary { padding: .8rem 1rem; font-weight: 700; cursor: pointer; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+@media (max-width: 60rem) { .assistant-panels { grid-template-columns: minmax(0, 1fr); } }

@@ -78,3 +78,11 @@ test("no advice ever calls a fix safe", () => {
     assert.ok(steps.length);
   }
 });
+
+test("delay advice says so when an attacker also spotted the bug from the code", () => {
+  const close = advise({ full: { correct: 5, spotted: 5 }, code: { correct: 1, spotted: 1 }, clues: [] });
+  const clear = advise({ full: { correct: 5, spotted: 5 }, code: { correct: 0, spotted: 0 }, clues: [] });
+  assert.equal(close.route, "DELAY_CLUES");
+  assert.match(close.steps[0], /Test again/);
+  assert.ok(!clear.steps.some((step) => /Test again/.test(step)));
+});

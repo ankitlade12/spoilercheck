@@ -1,0 +1,74 @@
+{
+  "brand": "Patch Desk",
+  "networks": [
+    {
+      "name": "patch_desk",
+      "front_man": "release_helper",
+      "hocon": "./patch_desk.network.json",
+      "description": "Ask about the draft, or have SpoilerCheck look at its wording.",
+      "sample_queries": [
+        "Ask SpoilerCheck if my title gives the bug away.",
+        "What does my draft say?",
+        "Publish the draft."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8080"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the partner sites in allowed_peers after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "patch_desk",
+    "front_man": "release_helper",
+    "available": false,
+    "reason": "This is a static site with no MCP server."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "patch_desk",
+        "front_man": "release_helper",
+        "aliases": [
+          "patch_desk",
+          "release_helper"
+        ],
+        "url": "patch_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "theme": {
+    "primary": "#12281d"
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_draft",
+      "publish_draft"
+    ]
+  }
+}

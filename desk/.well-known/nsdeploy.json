@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "patch_desk",
+      "front_man": "release_helper",
+      "aliases": [
+        "patch_desk",
+        "release_helper"
+      ],
+      "url": "patch_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

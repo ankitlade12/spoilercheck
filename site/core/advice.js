@@ -21,7 +21,7 @@ const ADVICE = {
   },
   SPOTTED: {
     title: "The code shows where to look",
-    summary: "Wording can't fully hide this one. From the code alone, attackers saw a security fix in the right place, though most named another bug type.",
+    summary: "Wording can't fully hide this one. From the code alone, attackers saw a security fix in the right place, though fewer than two named the exact bug.",
     steps: [
       "Treat this as private: work in a private fork, or release at the same moment as the fix.",
       "Tell users it is a security fix when it ships.",
@@ -56,6 +56,9 @@ const ADVICE = {
   },
 };
 
+// One more hit from the code would change the advice, and repeat runs do vary by that much.
+const BORDERLINE = "One attacker also spotted it from the code alone, so this is borderline. Test again before you rely on wording.";
+
 const CLUE_STEPS = {
   title: "Rewrite the title so it is neutral and still true.",
   message: "Rewrite the message so it is neutral and still true.",
@@ -73,7 +76,10 @@ export function advise({ full, code, clues = [] }) {
   if (code.correct >= PRIVATE_AT) return pick("GO_PRIVATE");
   if (code.spotted >= PRIVATE_AT) return pick("SPOTTED");
   if (code.spotted > 0 && full.spotted <= code.spotted) return pick("CLOSE_CALL");
-  if (full.spotted > 0) return withClueSteps(pick("DELAY_CLUES"), clues);
+  if (full.spotted > 0) {
+    const advice = withClueSteps(pick("DELAY_CLUES"), clues);
+    return code.spotted > 0 ? { ...advice, steps: [BORDERLINE, ...advice.steps] } : advice;
+  }
   return pick("NO_LEAK_DETECTED");
 }
 

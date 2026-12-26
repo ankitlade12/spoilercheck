@@ -164,6 +164,7 @@
      "title": "Delay the clues",
      "summary": "Careful wording can help this fix. Attackers found the bug mainly from the words around the code.",
      "steps": [
+      "One attacker also spotted it from the code alone, so this is borderline. Test again before you rely on wording.",
       "Rewrite the title so it is neutral and still true.",
       "Hold back the tests until the release. Their names and values show the bug.",
       "Publish the details and an advisory when the fix ships."
@@ -354,7 +355,7 @@
     "advice": {
      "route": "SPOTTED",
      "title": "The code shows where to look",
-     "summary": "Wording can't fully hide this one. From the code alone, attackers saw a security fix in the right place, though most named another bug type.",
+     "summary": "Wording can't fully hide this one. From the code alone, attackers saw a security fix in the right place, though fewer than two named the exact bug.",
      "steps": [
       "Treat this as private: work in a private fork, or release at the same moment as the fix.",
       "Tell users it is a security fix when it ships."
