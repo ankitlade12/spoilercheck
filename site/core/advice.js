@@ -23,6 +23,15 @@ const ADVICE = {
       "Publish the details and an advisory when the fix ships.",
     ],
   },
+  CLOSE_CALL: {
+    title: "Close call",
+    summary: "One attacker found the bug from the code alone, and the wording adds little. A stronger attacker may find it more often.",
+    steps: [
+      "If the bug is serious, treat this as private: release at the same moment as the fix.",
+      "Otherwise keep the wording neutral and true, and release soon.",
+      "Tell users it is a security fix when it ships.",
+    ],
+  },
   NO_LEAK_DETECTED: {
     title: "No leak detected",
     summary: "This model did not find the bug in these runs. A stronger attacker still might.",
@@ -41,7 +50,8 @@ const ADVICE = {
 /** Advice when the maintainer gave the real answer: correct guesses on each view. */
 export function advise({ full, code }) {
   if (code >= PRIVATE_AT) return pick("GO_PRIVATE");
-  if (full + code >= 1) return pick("DELAY_CLUES");
+  if (code > 0 && full <= code) return pick("CLOSE_CALL");
+  if (full > 0) return pick("DELAY_CLUES");
   return pick("NO_LEAK_DETECTED");
 }
 

@@ -1,0 +1,72 @@
+{
+  "brand": "SpoilerCheck",
+  "networks": [
+    {
+      "name": "spoilercheck",
+      "front_man": "publishing_guide",
+      "hocon": "./spoilercheck.network.json",
+      "description": "Ask about the result, or about neutral wording for your fix.",
+      "sample_queries": [
+        "What does the result on this page mean?",
+        "Which words in my commit title give the bug away?",
+        "Suggest a neutral title that is still true.",
+        "Is my fix safe to publish?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "spoilercheck",
+    "front_man": "publishing_guide",
+    "available": false,
+    "reason": "This is a static site with no MCP server."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "spoilercheck",
+        "front_man": "publishing_guide",
+        "aliases": [
+          "spoilercheck",
+          "publishing_guide"
+        ],
+        "url": "spoilercheck"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "theme": {
+    "primary": "#161616"
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_result",
+      "find_clue_words"
+    ]
+  }
+}

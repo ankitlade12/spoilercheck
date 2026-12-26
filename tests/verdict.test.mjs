@@ -31,9 +31,15 @@ test("advice follows the published thresholds", () => {
   assert.equal(route(5, 2), "GO_PRIVATE");
   assert.equal(route(0, 2), "GO_PRIVATE");
   assert.equal(route(5, 1), "DELAY_CLUES");
-  assert.equal(route(0, 1), "DELAY_CLUES");
+  assert.equal(route(2, 1), "DELAY_CLUES");
   assert.equal(route(1, 0), "DELAY_CLUES");
   assert.equal(route(0, 0), "NO_LEAK_DETECTED");
+});
+
+test("one hit from code alone, with wording adding nothing, is a close call", () => {
+  assert.equal(advise({ full: 0, code: 1 }).route, "CLOSE_CALL");
+  assert.equal(advise({ full: 1, code: 1 }).route, "CLOSE_CALL");
+  assert.doesNotMatch(advise({ full: 0, code: 1 }).summary, /wording gives/i);
 });
 
 test("no advice ever calls a fix safe", () => {

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpoilerCheck: does your security fix give the bug away?</title>
+  <meta name="description" content="Blind AI attackers read your security fix before you publish it, and show which part gives the bug away.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <link rel="preload" href="fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#result">Skip to the result</a>
+  <header class="masthead">
+    <p class="name">SpoilerCheck</p>
+    <nav aria-label="Page">
+      <a href="#how">How it works</a>
+      <a href="#assistant">Ask the guide</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Does your security fix give the bug away?</h1>
+      <p>Some fixes can be published quietly with careful wording. Others show the bug in the code itself. Find out which kind yours is before attackers can read it.</p>
+    </div>
+
+    <div class="sheet">
+      <form id="fix-form" class="fix" novalidate>
+        <h2>Your fix</h2>
+        <fieldset class="examples">
+          <legend>Start with an example</legend>
+          <div id="example-buttons"></div>
+        </fieldset>
+
+        <label for="fix-text">Commit message and diff</label>
+        <p class="hint" id="fix-hint">Paste the output of <code>git show</code>.</p>
+        <textarea id="fix-text" rows="14" spellcheck="false" autocomplete="off" aria-describedby="fix-hint fix-error"></textarea>
+
+        <fieldset class="answer">
+          <legend>The real bug</legend>
+          <p class="hint">Used only to mark the guesses. It is never sent to the AI.</p>
+          <label for="family">Bug type</label>
+          <select id="family"><option value="">I'd rather not say</option></select>
+          <div class="pair">
+            <div><label for="file">File</label><input id="file" autocomplete="off" spellcheck="false" placeholder="auth/login.py"></div>
+            <div><label for="function">Function</label><input id="function" autocomplete="off" spellcheck="false" placeholder="check_password"></div>
+          </div>
+        </fieldset>
+
+        <p class="error" id="fix-error" role="alert"></p>
+        <p class="privacy" id="privacy"></p>
+        <div class="actions">
+          <button type="submit" id="run">Run blind test</button>
+          <button type="button" id="clear" class="plain">Clear</button>
+        </div>
+      </form>
+
+      <section id="result" class="result" aria-labelledby="result-title" tabindex="-1">
+        <p id="source" class="source" role="status"></p>
+        <h2 id="result-title"></h2>
+        <p id="summary"></p>
+        <div id="board"></div>
+        <div id="next"></div>
+        <p id="limits" class="limits"></p>
+      </section>
+    </div>
+
+    <section id="how" class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol>
+        <li><strong>Blind attackers read your fix.</strong> Five fresh AI sessions see what the public would see, and try to name the bug and where it was. They have no memory of each other.</li>
+        <li><strong>Five more see the code alone.</strong> If two or more still find the bug, better wording can't hide it. Go private.</li>
+        <li><strong>If only the wording leaks, each part is tested alone.</strong> The title, the tests and the comments each get five attackers, so you know what to change.</li>
+      </ol>
+      <p>Plain code marks the guesses and picks the advice. No AI decides your result. Neutral wording must still be true, and users should hear it was a security fix when it ships.</p>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the guide</h2>
+      <p>It can explain the result, check wording for giveaway words, and suggest a neutral title. Connect your own AI provider here. The blind test uses the same connection.</p>
+      <p class="hint">Your messages and the wording shown on this page go to the AI provider you choose. For a real unpublished fix, use a provider you trust.</p>
+      <p id="assistant-status" role="status">Connecting the guide. If this message stays, it could not load. The examples still work.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="settings"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>SpoilerCheck is open source under Apache-2.0. It finds what one AI model could work out. It can't prove that a fix reveals nothing.</p>
+  </footer>
+</body>
+</html>

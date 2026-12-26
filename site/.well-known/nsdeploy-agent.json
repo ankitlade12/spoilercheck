@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "spoilercheck",
+  "front_man": "publishing_guide",
+  "available": false,
+  "reason": "This is a static site with no MCP server."
+}

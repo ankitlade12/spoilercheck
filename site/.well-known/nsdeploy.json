@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "spoilercheck",
+      "front_man": "publishing_guide",
+      "aliases": [
+        "spoilercheck",
+        "publishing_guide"
+      ],
+      "url": "spoilercheck"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

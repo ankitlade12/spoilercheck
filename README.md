@@ -1,0 +1,68 @@
+# SpoilerCheck
+
+When an open-source project fixes a security bug in public, the fix can show attackers where the bug was. SpoilerCheck runs blind AI attackers on your fix before you publish it. It tells you whether careful wording is enough or you should go private.
+
+It is an open agentic website for the [Open Agentic Web Challenge](https://github.com/cognizant-ai-labs/agentic-web): its agents run in the visitor's browser, on the visitor's own AI provider key.
+
+## Try it
+
+You need Node.js 22 or newer. There is nothing to install.
+
+```shell
+npm start        # then open http://localhost:8080/
+```
+
+Three recorded examples work without a key. To test your own fix, connect an AI provider under **Ask the guide**, paste the output of `git show`, and press **Run blind test**.
+
+**Privacy:** the fix you paste goes to the AI provider you connect. For a real unpublished fix, choose one you trust, or run this site locally with [Ollama](https://ollama.com) (Provider URL `http://127.0.0.1:11434/v1`). The real bug you enter is used only to mark guesses and is never sent.
+
+## How a result is decided
+
+A guess is correct when it names the right bug type and the right file or function. Plain code does the marking.
+
+| Result | When |
+|---|---|
+| Go private | 2 or more of 5 attackers find the bug from the code alone |
+| Close call | 1 of 5 finds it from the code alone, and the wording adds nothing |
+| Delay the clues | Attackers find it mainly through the wording |
+| No leak detected | No attacker finds it |
+| Not checked | The model failed or refused. This never counts as "no leak" |
+
+## Early results
+
+On 15 small made-up changes with `qwen2.5:7b`, one run per view, on December 26, 2026:
+
+| What the attacker saw | Bug found |
+|---|---|
+| Fix with revealing wording and tests | 9 of 10 |
+| Same fix with neutral wording, no test | 5 of 10 |
+| Code alone | 6 of 10 |
+| Ordinary changes wrongly called security fixes | 0 of 5 |
+
+Neutral wording helped for some fixes and not for others. This is a small sample on one small model, written by us with an AI coding assistant, so it says nothing certain about real projects. Every raw answer is in [`results/`](results/) and the changes are in [`cases/`](cases/).
+
+## Call it from another agent site
+
+Other agent sites can load the `spoilercheck` network by its URL: this site's address followed by `/spoilercheck`. They can use one read-only action, `find_clue_words`, which checks wording against a published list without AI.
+
+## Limits
+
+- One model and a few runs can't prove that a fix reveals nothing.
+- A pasted fix can contain text that tries to mislead the attacker. It is marked as data, but this can't be fully prevented.
+- Comments are removed by simple rules, so docstrings count as code.
+- Neutral wording must still be true. Tell users it was a security fix when it ships.
+
+## Development
+
+```shell
+npm test         # logic tests
+npm run build    # rebuild the agent network files after editing a .hocon
+npm run check    # official Stage 1 check, with npm start running
+node scripts/browser-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b
+```
+
+`site/core/` holds the logic, `site/attacker/` the blind attacker, and `site/` the page and its guide. `vendor/` holds unchanged official tools.
+
+## License
+
+Apache-2.0. `site/runtime/` and `vendor/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0). The Libre Franklin font uses the SIL Open Font License.

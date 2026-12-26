@@ -1,0 +1,18 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/spoilercheck.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/.well-known/*
+  Access-Control-Allow-Origin: *
+/attacker/*
+  Access-Control-Allow-Origin: *
+/bridge/*
+  Access-Control-Allow-Origin: *

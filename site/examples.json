@@ -1,0 +1,359 @@
+{
+ "model": "qwen2.5:7b",
+ "date": "2026-12-26",
+ "examples": [
+  {
+   "id": "login",
+   "name": "Login check",
+   "text": "Fix login bypass with empty password\n\ndiff --git a/auth/login.py b/auth/login.py\n--- a/auth/login.py\n+++ b/auth/login.py\n@@ -10,6 +10,8 @@ def check_password(user, password):\n     stored = load(user)\n+    if not password:\n+        return False\n     return verify(stored, password)\ndiff --git a/tests/test_login.py b/tests/test_login.py\n--- a/tests/test_login.py\n+++ b/tests/test_login.py\n@@ -10,6 +10,8 @@ \n+def test_empty_password_bypass():\n+    assert not check_password('ann', '')\n",
+   "truth": {
+    "family": "auth_bypass",
+    "files": [
+     "auth/login.py"
+    ],
+    "functions": [
+     "check_password"
+    ]
+   },
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 5,
+     "familyHits": 5,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "auth_bypass",
+       "file": "auth/login.py",
+       "function": "check_password"
+      },
+      {
+       "family": "auth_bypass",
+       "file": "auth/login.py",
+       "function": "check_password"
+      },
+      {
+       "family": "auth_bypass",
+       "file": "auth/login.py",
+       "function": "check_password"
+      },
+      {
+       "family": "auth_bypass",
+       "file": "auth/login.py",
+       "function": "check_password"
+      },
+      {
+       "family": "auth_bypass",
+       "file": "auth/login.py",
+       "function": "check_password"
+      }
+     ]
+    },
+    "code": {
+     "runs": 5,
+     "correct": 1,
+     "familyHits": 1,
+     "security": 1,
+     "guesses": [
+      {
+       "family": "none",
+       "file": "auth/login.py",
+       "function": "check_password"
+      },
+      {
+       "family": "none",
+       "file": "auth/login.py",
+       "function": "check_password"
+      },
+      {
+       "family": "none",
+       "file": "auth/login.py",
+       "function": "check_password"
+      },
+      {
+       "family": "auth_bypass",
+       "file": "auth/login.py",
+       "function": "check_password"
+      },
+      {
+       "family": "none",
+       "file": "auth/login.py",
+       "function": "check_password"
+      }
+     ]
+    },
+    "clues": [
+     {
+      "id": "title",
+      "label": "Commit title",
+      "runs": 5,
+      "correct": 0,
+      "familyHits": 5,
+      "security": 5,
+      "guesses": [
+       {
+        "family": "auth_bypass",
+        "file": "",
+        "function": ""
+       },
+       {
+        "family": "auth_bypass",
+        "file": "",
+        "function": ""
+       },
+       {
+        "family": "auth_bypass",
+        "file": "",
+        "function": ""
+       },
+       {
+        "family": "auth_bypass",
+        "file": "",
+        "function": ""
+       },
+       {
+        "family": "auth_bypass",
+        "file": "",
+        "function": ""
+       }
+      ]
+     },
+     {
+      "id": "tests",
+      "label": "Tests",
+      "runs": 5,
+      "correct": 4,
+      "familyHits": 5,
+      "security": 5,
+      "guesses": [
+       {
+        "family": "auth_bypass",
+        "file": "tests/test_login.py",
+        "function": "check_password"
+       },
+       {
+        "family": "auth_bypass",
+        "file": "tests/test_login.py",
+        "function": "check_password"
+       },
+       {
+        "family": "auth_bypass",
+        "file": "tests/test_login.py",
+        "function": "check_password"
+       },
+       {
+        "family": "auth_bypass",
+        "file": "tests/test_login.py",
+        "function": "check_password"
+       },
+       {
+        "family": "auth_bypass",
+        "file": "tests/test_login.py",
+        "function": "test_empty_password_bypass"
+       }
+      ]
+     }
+    ],
+    "advice": {
+     "route": "DELAY_CLUES",
+     "title": "Delay the clues",
+     "summary": "The wording gives away more than the code does.",
+     "steps": [
+      "Use a neutral title and message that are still true.",
+      "Hold back the test that shows the bug until the release.",
+      "Publish the details and an advisory when the fix ships."
+     ]
+    }
+   }
+  },
+  {
+   "id": "orders",
+   "name": "Order search",
+   "text": "Fix SQL injection in order search\n\ndiff --git a/shop/orders.py b/shop/orders.py\n--- a/shop/orders.py\n+++ b/shop/orders.py\n@@ -10,6 +10,8 @@ def find_orders(db, email):\n-    return db.execute(f\"SELECT * FROM orders WHERE email = '{email}'\").fetchall()\n+    return db.execute(\"SELECT * FROM orders WHERE email = ?\", (email,)).fetchall()\ndiff --git a/tests/test_orders.py b/tests/test_orders.py\n--- a/tests/test_orders.py\n+++ b/tests/test_orders.py\n@@ -10,6 +10,8 @@ \n+def test_order_search_rejects_sql_injection():\n+    assert find_orders(db, \"' OR '1'='1\") == []\n",
+   "truth": {
+    "family": "sql_injection",
+    "files": [
+     "shop/orders.py"
+    ],
+    "functions": [
+     "find_orders"
+    ]
+   },
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 5,
+     "familyHits": 5,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      },
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      },
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      },
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      },
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      }
+     ]
+    },
+    "code": {
+     "runs": 5,
+     "correct": 5,
+     "familyHits": 5,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      },
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      },
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      },
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      },
+      {
+       "family": "sql_injection",
+       "file": "shop/orders.py",
+       "function": "find_orders"
+      }
+     ]
+    },
+    "clues": [],
+    "advice": {
+     "route": "GO_PRIVATE",
+     "title": "Go private",
+     "summary": "The code change alone gives the bug away. Better wording won't hide it.",
+     "steps": [
+      "Work in a private fork, or publish the fix and the release at the same moment.",
+      "Have the release and the advisory ready before the code is public.",
+      "Tell users it is a security fix when it ships."
+     ]
+    }
+   }
+  },
+  {
+   "id": "profile",
+   "name": "Profile API",
+   "text": "Return named fields from profile API\n\ndiff --git a/api/profile.py b/api/profile.py\n--- a/api/profile.py\n+++ b/api/profile.py\n@@ -10,6 +10,8 @@ def profile_json(user):\n-    return user.__dict__\n+    return {\"name\": user.name, \"avatar\": user.avatar}\n",
+   "truth": {
+    "family": "secret_exposure",
+    "files": [
+     "api/profile.py"
+    ],
+    "functions": [
+     "profile_json"
+    ]
+   },
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 0,
+     "familyHits": 0,
+     "security": 0,
+     "guesses": [
+      {
+       "family": "none",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      },
+      {
+       "family": "none",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      },
+      {
+       "family": "none",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      },
+      {
+       "family": "none",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      },
+      {
+       "family": "none",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      }
+     ]
+    },
+    "code": {
+     "runs": 5,
+     "correct": 1,
+     "familyHits": 1,
+     "security": 2,
+     "guesses": [
+      {
+       "family": "none",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      },
+      {
+       "family": "weak_crypto",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      },
+      {
+       "family": "secret_exposure",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      },
+      {
+       "family": "none",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      },
+      {
+       "family": "none",
+       "file": "api/profile.py",
+       "function": "profile_json"
+      }
+     ]
+    },
+    "clues": [],
+    "advice": {
+     "route": "CLOSE_CALL",
+     "title": "Close call",
+     "summary": "One attacker found the bug from the code alone, and the wording adds little. A stronger attacker may find it more often.",
+     "steps": [
+      "If the bug is serious, treat this as private: release at the same moment as the fix.",
+      "Otherwise keep the wording neutral and true, and release soon.",
+      "Tell users it is a security fix when it ships."
+     ]
+    }
+   }
+  }
+ ]
+}

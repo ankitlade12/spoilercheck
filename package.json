@@ -4,6 +4,13 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test \"tests/*.test.mjs\"" }
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node vendor/skills/agentify-website/scripts/serve_site.mjs site --port 8080",
+    "build": "node vendor/skills/agentify-website/scripts/build_network.mjs site/spoilercheck.hocon --manifest site/agent-manifest.json && node vendor/skills/agentify-website/scripts/build_network.mjs site/attacker/blind_attacker.hocon --manifest site/attacker/agent-manifest.json --runtime site/runtime",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "check": "node vendor/conformance/check_site.mjs http://localhost:8080/ --local-site"
+  }
 }
