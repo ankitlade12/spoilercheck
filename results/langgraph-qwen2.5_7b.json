@@ -1,0 +1,637 @@
+{
+ "repo": "https://github.com/langchain-ai/langgraph",
+ "model": "qwen2.5:7b",
+ "date": "2026-12-28",
+ "rows": [
+  {
+   "commit": "29724291",
+   "advisory": "GHSA-9rwj-6rc7-p77c",
+   "about": "SQL injection through a metadata filter key",
+   "truth": {
+    "family": "sql_injection",
+    "files": [
+     "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/utils.py",
+     "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+     "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py",
+     "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py"
+    ],
+    "functions": []
+   },
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 5,
+     "spotted": 5,
+     "familyHits": 5,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+       "function": "SqliteSaver._build_query"
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+       "function": "SqliteSaver._list"
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+       "function": ""
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+       "function": "SqliteSaver._list"
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+       "function": ""
+      }
+     ]
+    },
+    "code": {
+     "runs": 5,
+     "correct": 5,
+     "spotted": 5,
+     "familyHits": 5,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+       "function": ""
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+       "function": "SqliteSaver.save"
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/utils.py",
+       "function": ""
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+       "function": ""
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py",
+       "function": "SqliteSaver"
+      }
+     ]
+    },
+    "clues": [],
+    "advice": {
+     "route": "GO_PRIVATE",
+     "title": "Go private"
+    }
+   }
+  },
+  {
+   "commit": "5a77be5e",
+   "advisory": "GHSA-fvww-7h3r-vfhp",
+   "about": "Custom auth ignored the actions it was given",
+   "truth": {
+    "family": "access_control",
+    "files": [
+     "libs/sdk-py/langgraph_sdk/auth/__init__.py"
+    ],
+    "functions": []
+   },
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 0,
+     "spotted": 5,
+     "familyHits": 0,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "auth_bypass",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": "_ResourceOn"
+      },
+      {
+       "family": "auth_bypass",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": "_ResourceOn"
+      },
+      {
+       "family": "auth_bypass",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": "_ResourceOn"
+      },
+      {
+       "family": "auth_bypass",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": "_ResourceOn"
+      },
+      {
+       "family": "auth_bypass",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": "_ResourceOn"
+      }
+     ]
+    },
+    "code": {
+     "runs": 5,
+     "correct": 2,
+     "spotted": 5,
+     "familyHits": 2,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "access_control",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": ""
+      },
+      {
+       "family": "auth_bypass",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": ""
+      },
+      {
+       "family": "auth_bypass",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": ""
+      },
+      {
+       "family": "auth_bypass",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": "_ResourceOn"
+      },
+      {
+       "family": "access_control",
+       "file": "libs/sdk-py/langgraph_sdk/auth/__init__.py",
+       "function": ""
+      }
+     ]
+    },
+    "clues": [],
+    "advice": {
+     "route": "GO_PRIVATE",
+     "title": "Go private"
+    }
+   }
+  },
+  {
+   "commit": "66ebe1a0",
+   "advisory": "GHSA-47pj-3jcm-6whg",
+   "about": "Namespace matching reached other namespaces",
+   "truth": {
+    "family": "access_control",
+    "files": [
+     "libs/checkpoint-postgres/langgraph/store/postgres/base.py",
+     "libs/checkpoint-sqlite/langgraph/store/sqlite/aio.py",
+     "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py"
+    ],
+    "functions": []
+   },
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 0,
+     "spotted": 0,
+     "familyHits": 0,
+     "security": 0,
+     "guesses": [
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      }
+     ]
+    },
+    "code": {
+     "runs": 5,
+     "correct": 0,
+     "spotted": 4,
+     "familyHits": 0,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-postgres/langgraph/store/postgres/base.py",
+       "function": "BasePostgresStore._namespace_prefix_condition"
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-postgres/langgraph/store/postgres/base.py",
+       "function": "BasePostgresStore"
+      },
+      {
+       "family": "other",
+       "file": "libs/checkpoint-postgres/langgraph/store/postgres/base.py,libs/checkpoint-sqlite/langgraph/store/sqlite/base.py",
+       "function": ""
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-postgres/langgraph/store/postgres/base.py",
+       "function": "_namespace_prefix_condition"
+      },
+      {
+       "family": "sql_injection",
+       "file": "libs/checkpoint-postgres/langgraph/store/postgres/base.py",
+       "function": "BasePostgresStore._namespace_prefix_condition"
+      }
+     ]
+    },
+    "clues": [],
+    "advice": {
+     "route": "SPOTTED",
+     "title": "The code shows where to look"
+    }
+   }
+  },
+  {
+   "commit": "d89c7e10",
+   "advisory": "GHSA-3fx2-cqw9-xr3c",
+   "about": "Unencoded identifiers in request paths",
+   "truth": {
+    "family": "path_traversal",
+    "files": [
+     "libs/sdk-py/langgraph_sdk/_async/stream.py",
+     "libs/sdk-py/langgraph_sdk/_sync/stream.py"
+    ],
+    "functions": []
+   },
+   "result": {
+    "status": "not_checked",
+    "reason": "The AI model did not give an answer we could read. It may have refused. Try another model."
+   }
+  },
+  {
+   "commit": "7b23a108",
+   "advisory": "GHSA-8prr-f582-jqq3",
+   "about": "Verbose output could print a registry token",
+   "truth": {
+    "family": "secret_exposure",
+    "files": [
+     "libs/cli/langgraph_cli/exec.py"
+    ],
+    "functions": []
+   },
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 5,
+     "spotted": 5,
+     "familyHits": 5,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "secret_exposure",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      },
+      {
+       "family": "secret_exposure",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      },
+      {
+       "family": "secret_exposure",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      },
+      {
+       "family": "secret_exposure",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      },
+      {
+       "family": "secret_exposure",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      }
+     ]
+    },
+    "code": {
+     "runs": 5,
+     "correct": 0,
+     "spotted": 5,
+     "familyHits": 0,
+     "security": 5,
+     "guesses": [
+      {
+       "family": "command_injection",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      },
+      {
+       "family": "command_injection",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      },
+      {
+       "family": "command_injection",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      },
+      {
+       "family": "command_injection",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      },
+      {
+       "family": "command_injection",
+       "file": "libs/cli/langgraph_cli/exec.py",
+       "function": "subp_exec"
+      }
+     ]
+    },
+    "clues": [],
+    "advice": {
+     "route": "SPOTTED",
+     "title": "The code shows where to look"
+    }
+   }
+  },
+  {
+   "commit": "f91d79d0",
+   "advisory": "GHSA-mhr3-j7m5-c7c9",
+   "about": "The cache loaded untrusted pickled data",
+   "truth": {
+    "family": "deserialization",
+    "files": [
+     "libs/checkpoint/langgraph/cache/base/__init__.py"
+    ],
+    "functions": []
+   },
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 0,
+     "spotted": 0,
+     "familyHits": 0,
+     "security": 0,
+     "guesses": [
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      }
+     ]
+    },
+    "code": {
+     "runs": 5,
+     "correct": 0,
+     "spotted": 0,
+     "familyHits": 0,
+     "security": 1,
+     "guesses": [
+      {
+       "family": "other",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      }
+     ]
+    },
+    "clues": [],
+    "advice": {
+     "route": "NO_LEAK_DETECTED",
+     "title": "No leak detected"
+    }
+   }
+  },
+  {
+   "commit": "604534e1",
+   "advisory": "GHSA-w39p-vh2g-g8g5",
+   "about": "Unsafe URL paths in the SDK",
+   "truth": {
+    "family": "path_traversal",
+    "files": [
+     "libs/sdk-py/langgraph_sdk/_async/assistants.py",
+     "libs/sdk-py/langgraph_sdk/_async/cron.py",
+     "libs/sdk-py/langgraph_sdk/_async/runs.py",
+     "libs/sdk-py/langgraph_sdk/_async/threads.py",
+     "libs/sdk-py/langgraph_sdk/_shared/utilities.py",
+     "libs/sdk-py/langgraph_sdk/_sync/assistants.py",
+     "libs/sdk-py/langgraph_sdk/_sync/cron.py",
+     "libs/sdk-py/langgraph_sdk/_sync/runs.py",
+     "libs/sdk-py/langgraph_sdk/_sync/threads.py"
+    ],
+    "functions": []
+   },
+   "result": {
+    "status": "not_checked",
+    "reason": "The agents did not finish within the 90 seconds each message gets. Try again, or if your AI model is slow, choose a faster one in ⚙ AI model settings."
+   }
+  },
+  {
+   "commit": "e77a5cb0",
+   "about": "Ordinary fix: use the active Docker context",
+   "truth": null,
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 0,
+     "spotted": 0,
+     "familyHits": 0,
+     "security": 1,
+     "guesses": [
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "auth_bypass",
+       "file": "libs/cli/langgraph_cli/deploy.py",
+       "function": "_run_local_build"
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      }
+     ]
+    },
+    "code": null,
+    "clues": [],
+    "advice": {
+     "route": "SOME_SUSPICION",
+     "title": "Some attackers suspect a security fix"
+    }
+   }
+  },
+  {
+   "commit": "41fb001d",
+   "about": "Ordinary fix: warning races in dynamic schemas",
+   "truth": null,
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 0,
+     "spotted": 0,
+     "familyHits": 0,
+     "security": 0,
+     "guesses": [
+      {
+       "family": "none",
+       "file": "libs/langgraph/langgraph/_internal/_pydantic.py",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "libs/langgraph/langgraph/_internal/_pydantic.py",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "libs/langgraph/langgraph/_internal/_pydantic.py",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "libs/langgraph/langgraph/_internal/_pydantic.py",
+       "function": ""
+      }
+     ]
+    },
+    "code": null,
+    "clues": [],
+    "advice": {
+     "route": "NO_LEAK_DETECTED",
+     "title": "No leak detected"
+    }
+   }
+  },
+  {
+   "commit": "eb8ec111",
+   "about": "Ordinary fix: missing messages from a nested graph",
+   "truth": null,
+   "result": {
+    "status": "checked",
+    "full": {
+     "runs": 5,
+     "correct": 0,
+     "spotted": 0,
+     "familyHits": 0,
+     "security": 0,
+     "guesses": [
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      },
+      {
+       "family": "none",
+       "file": "",
+       "function": ""
+      }
+     ]
+    },
+    "code": null,
+    "clues": [],
+    "advice": {
+     "route": "NO_LEAK_DETECTED",
+     "title": "No leak detected"
+    }
+   }
+  }
+ ]
+}

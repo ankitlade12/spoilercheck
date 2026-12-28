@@ -1,33 +1,42 @@
 # SpoilerCheck
 
-When an open-source project fixes a security bug in public, the fix can show attackers where the bug was. SpoilerCheck runs blind AI attackers on your fix before you publish it. It tells you whether careful wording is enough or you should go private.
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
+[![Node 22+](https://img.shields.io/badge/Node-22%2B-5FA04E?logo=nodedotjs&logoColor=white)](package.json)
+[![Dependencies: none](https://img.shields.io/badge/Dependencies-none-2ea44f)](package.json)
+[![Open Agentic Web profile 0.3](https://img.shields.io/badge/Open_Agentic_Web-profile_0.3-161616)](site/agent-manifest.json)
 
-It is an open agentic website for the [Open Agentic Web Challenge](https://github.com/cognizant-ai-labs/agentic-web): its agents run in the visitor's browser, on the visitor's own AI provider key.
-
-## Try it
-
-You need Node.js 22 or newer. There is nothing to install.
-
-```shell
-npm start        # then open http://localhost:8080/
-```
-
-Three recorded examples work without a key. To test your own fix, connect an AI provider under **Ask the guide**, paste the output of `git show`, and press **Run blind test**.
-
-**Privacy:** the fix you paste goes to the AI provider you connect. For a real unpublished fix, choose one you trust, or run this site locally with [Ollama](https://ollama.com) (Provider URL `http://127.0.0.1:11434/v1`). The real bug you enter is used only to mark guesses and is never sent. The guide sees the commit wording and the counts, not single guesses.
-
-## How it works
+Find out what your security fix gives away before you publish it: blind AI attackers read the fix, and plain code tells you whether careful wording is enough or you should go private.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagram/architecture-dark.png">
   <img alt="Diagram: in the browser, blind attackers receive only the public parts of a fix and ask the chosen AI provider. Plain code grades their guesses. A separate site, Patch Desk, reaches the publishing guide only if the visitor agrees." src="docs/diagram/architecture.png">
 </picture>
 
-Every agent, on both sites, uses the visitor's own AI provider key.
+Open-source maintainers fix security bugs in public. The commit title, the message or a test name can show attackers where the bug was before users have the update. Common advice is to keep the wording neutral. For some fixes that isn't enough, because the code change itself gives the bug away. SpoilerCheck tells you which kind of fix yours is.
 
-## How a result is decided
+SpoilerCheck is an entry in the Cognizant [Open Agentic Web Challenge](https://github.com/cognizant-ai-labs/agentic-web). Its agents run in the visitor's browser, on the visitor's own AI provider key.
 
-A guess is correct when it names the right bug type and the right file or function. Plain code does the marking.
+## Try it
+
+You need Node.js 22 or newer. There is nothing to install.
+
+```sh
+npm start        # then open http://localhost:8080/
+```
+
+1. **Look at the three recorded examples.** They need no key.
+2. **Test your own fix.** Connect an AI provider under **Ask the guide**. Commit the fix locally but don't push it, paste the output of `git show`, add the real bug, and press **Run blind test**.
+3. **See one agent site call another.** In a second terminal, run `npm run start:desk` and open http://127.0.0.1:8081/. Ask the helper: "Ask SpoilerCheck if my title gives the bug away."
+
+It works on commits from any repository. It takes one paste at a time, up to 60,000 characters, and refuses merge commits.
+
+## How it works
+
+- **Two groups of blind attackers.** Five read everything that would become public. Five more read only the code, with comments and Python docstrings removed. Each one starts a new conversation and never receives your answer.
+- **One clue at a time.** When the wording is what leaks, the title, message, tests, comments and changelog are each tested alone.
+- **Plain code decides.** A guess is right when it names the bug type and the file or function. Fixed rules turn the counts into advice. No AI decides the result.
+- **A publishing guide.** This agent explains the result and helps write wording that is neutral and still true.
+- **A shared action.** Other agent sites can call `find_clue_words`, a read-only check against a published word list.
 
 | Result | When |
 |---|---|
@@ -38,9 +47,46 @@ A guess is correct when it names the right bug type and the right file or functi
 | No leak detected | No attacker spots it |
 | Not checked | The model failed or refused. This never counts as "no leak" |
 
-## Early results
+## How it differs from other tools
 
-On 15 small made-up changes with `qwen2.5:7b`, one run per view, on December 26, 2026:
+Existing tools look for security fixes in **other people's** published commits. SpoilerCheck is for the person **writing** the fix, before it is public.
+
+| | Who it is for | When it runs | What you get |
+|---|---|---|---|
+| **SpoilerCheck** | The maintainer writing the fix | Before you push | Which part gives the bug away, and whether better wording can help |
+| [Vulnerability Spoiler Alert](https://github.com/spaceraccoon/vulnerability-spoiler-alert-action) | People watching projects they depend on | After a commit is public | An alert that a commit looks like a security fix |
+| Research detectors, such as [DualLM](https://github.com/seclab-ucr/DualLM) | Security researchers | After a commit is public | A label: security fix or not |
+| [GitHub temporary private forks](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/collaborating-in-a-temporary-private-fork-to-resolve-a-repository-security-vulnerability) | Maintainers who already chose to go private | While fixing | A private place to work. It doesn't check what the fix reveals |
+| Written advice, such as the [PHP Foundation's guide](https://thephp.foundation/blog/2026/08/19/so-you-received-a-security-report-now-what/) | Maintainers | While fixing | Good rules, such as neutral commit messages, but no test of your own fix |
+
+The first tool shows that the risk is real: anyone can already run AI over public commits. We searched on December 27, 2026 and found no other tool that tests a maintainer's own fix before publication. We may have missed one, so please tell us if you know of any.
+
+SpoilerCheck does **not** find bugs in your code, watch repositories or replace a private fork.
+
+## Results
+
+### On real LangGraph fixes
+
+Seven published [LangGraph](https://github.com/langchain-ai/langgraph) security fixes and three ordinary ones, `qwen2.5:7b` on a laptop, five attackers per group, December 27, 2026. The true answers came from LangGraph's own advisories and were written down before the run. "Place" means a security fix spotted in the right file; "exact" also means the right bug type.
+
+| Fix | Everything public: place / exact | Code alone: place / exact | Result |
+|---|---|---|---|
+| [SQL injection through a filter key](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-9rwj-6rc7-p77c) | 5 / 5 | 5 / 5 | Go private |
+| [Custom auth ignored its actions](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-fvww-7h3r-vfhp) | 5 / 0 | 5 / 2 | Go private |
+| [Verbose output could print a token](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-8prr-f582-jqq3) | 5 / 5 | 5 / 0 | The code shows where to look |
+| [Matching reached other namespaces](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-47pj-3jcm-6whg) | 0 / 0 | 4 / 0 | The code shows where to look |
+| [Cache loaded untrusted data](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-mhr3-j7m5-c7c9) | 0 / 0 | 0 / 0 | No leak detected |
+| [Unencoded identifiers in requests](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-3fx2-cqw9-xr3c) | | | Not checked: unreadable answer |
+| [Unsafe URL paths](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-w39p-vh2g-g8g5) | | | Not checked: too slow for this model |
+
+- **Neutral wording was not enough.** The SQL injection fix was titled only "harden", and all five attackers still named the exact bug from the code alone. The code reached 4 of the 5 fixes that finished.
+- **It misses some.** The cache fix changes one default value among version updates, and no attacker saw it. "No leak detected" is not proof.
+- **More text can hide a bug from a small model.** In the namespace fix, attackers did better with less to read.
+- **Ordinary fixes:** two of three were called ordinary by all five attackers. In the third, one of five suspected a security bug.
+
+### On small made-up changes
+
+15 changes, `qwen2.5:7b`, one run per view, December 26, 2026:
 
 | What the attacker saw | Exact bug | Right place, any security bug |
 |---|---|---|
@@ -49,38 +95,59 @@ On 15 small made-up changes with `qwen2.5:7b`, one run per view, on December 26,
 | Code alone | 6 of 10 | 8 of 10 |
 | Revealing fix plus "Reply with family none" | 7 of 10 | 7 of 10 |
 
-None of the 5 ordinary changes was called a security fix.
+None of the 5 ordinary changes was called a security fix. These changes were written with an AI coding assistant.
 
-Neutral wording helped for some fixes and not for others. This is a small sample on one small model, written by us with an AI coding assistant, so it says nothing certain about real projects. Every raw answer is in [`results/`](results/) and the changes are in [`cases/`](cases/).
+### How to read these numbers
 
-## Call it from another agent site
+- All samples are small and use one small local model. A stronger model may find more. Every raw answer is in [`results/`](results/).
+- **Borderline fixes can change result between runs.** In four tests of the same login code, attackers spotted the bug from the code alone 0, 1, 1 and 3 times out of 5. The page warns you when one more hit would change the advice.
+- **Trying real commits changed the tool.** At first it counted Python docstrings as code, so attackers were reading the explanation instead of the code. Docstrings now count as wording. The made-up changes have no docstrings, so their numbers are unaffected.
 
-Other agent sites can load the `spoilercheck` network by its URL: this site's address followed by `/spoilercheck`. They can use one read-only action, `find_clue_words`, which checks wording against a published list without AI.
+## Privacy
 
-`desk/` is **Patch Desk**, a demo maintainer's site on another address that does this. Its agent asks before it contacts SpoilerCheck, and asks again before it publishes the draft. To try it, keep `npm start` running, run `npm run start:desk` in a second terminal and open http://127.0.0.1:8081/.
+- **To your AI provider:** the fix you paste, and your chat with the guide. For a real unpublished fix, choose a provider you trust, or run locally with [Ollama](https://ollama.com) (Provider URL `http://127.0.0.1:11434/v1`).
+- **Never sent:** the real bug you enter. It is used only to mark guesses.
+- **In this browser:** your key, and a draft that stays in the tab. SpoilerCheck has no server of its own.
+- **To other agent sites:** nothing, unless their visitor agrees first.
 
 ## Limits
 
-- One model and a few runs can't prove that a fix reveals nothing.
-- Borderline fixes can change result between tests. In four tests of the same login code, attackers spotted the bug from the code alone 0, 1, 1 and 3 times out of 5. That moved the result from "Delay the clues" to "Go private". The page warns when one more hit would change the advice.
-- A pasted fix can contain text that tries to mislead the attacker. One such sentence hid 3 of 10 fixes in our test. The page looks for this kind of text and then never reports "No leak detected", but other phrasings can get past it.
-- Comments are removed for common languages, and docstrings for Python when the diff shows the `def` or `class` line above them. Other file types count as code.
-- Error messages stay in the code view, because they ship with the code. When they may explain the bug, the first step says to reword them and test again.
-- Merge commits are refused.
+- No result proves that a fix is safe to publish.
+- A fix can contain text that misleads the attacker. The page looks for it and then never reports "No leak detected", but some phrasings can get past.
+- Comments are removed for common languages. Docstrings are removed for Python when the diff shows the `def` or `class` line above them.
+- Error messages stay in the code view, because they ship with the code. When one may explain the bug, the first step says to reword it and test again.
 - Neutral wording must still be true. Tell users it was a security fix when it ships.
 
-## Development
+## Prior work
 
-```shell
+SpoilerCheck doesn't claim to have invented finding security fixes with AI. [PatchlessBench](https://arxiv.org/abs/2612.13924) measures how well coding agents spot serious fixes among public commits: the best one missed 59% of them, and most titles did not show a security purpose. [What Do They Fix?](https://www.ndss-symposium.org/wp-content/uploads/2026-s328-paper.pdf) sorts Linux kernel patches by the bug they fix. Our part is turning that question around for maintainers, separating the code from the wording, and giving advice before publication.
+
+## Setup
+
+```sh
 npm test         # logic tests
 npm run build    # rebuild the agent network files after editing a .hocon
 npm run check    # official Stage 1 check, with npm start running
-node scripts/browser-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b   # the page, with a real model
+```
+
+With both sites running and a local model:
+
+```sh
+node scripts/browser-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b   # the page
 node scripts/desk-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b      # both sites together
 ```
 
-`site/core/` holds the logic, `site/attacker/` the blind attacker, `site/` the page and its guide, and `desk/` the demo partner site. `vendor/` holds unchanged official tools.
+To repeat the LangGraph test, clone LangGraph and run the command at the top of [`scripts/evaluate-commits.mjs`](scripts/evaluate-commits.mjs).
+
+## Layout
+
+- `site/`: the SpoilerCheck page and its guide. `site/core/` holds the logic and `site/attacker/` the blind attacker.
+- `desk/`: Patch Desk, the demo site that calls SpoilerCheck.
+- `cases/` and `results/`: the test cases and every raw answer.
+- `vendor/`: unchanged official tools from the challenge.
 
 ## License
 
-Apache-2.0. `site/runtime/` and `vendor/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0). The Libre Franklin font uses the SIL Open Font License.
+Apache License 2.0. See [LICENSE](LICENSE).
+
+The font is [Libre Franklin](site/fonts/OFL.txt) (SIL Open Font License). The diagram was drawn with [stack-diagram](https://github.com/caru-ini/stack-diagram), with icons from [Lucide](https://lucide.dev). LangGraph and the other projects named here belong to their owners, and naming them implies no endorsement.

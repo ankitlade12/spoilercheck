@@ -207,3 +207,13 @@ test("lists added messages that explain the change, but not queries", () => {
   assert.deepEqual(fix.messages, ["redaction would be silently disabled for it"]);
   assert.match(fix.code, /silently disabled/, "messages ship with the code, so they stay in the code view");
 });
+
+test("code fragments inside strings are not messages", () => {
+  const fix = pythonFix(`@@ -1,2 +1,5 @@
+ def read(value):
++    clause = "(store.prefix = %s OR store.prefix LIKE %s ESCAPE '!')"
++    print(f"+ {cmd} {' '.join(map(str, args))}")
++    raise ValueError(f"Unknown rule {rule!r}, redaction would be silently off")
+     return value`);
+  assert.deepEqual(fix.messages, ["Unknown rule {rule!r}, redaction would be silently off"]);
+});

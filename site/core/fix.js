@@ -149,8 +149,9 @@ function splitDocstring(line, side) {
 function explainingMessages(source) {
   const added = source.flatMap((file) => file.code.split("\n")).filter((line) => /^\+(?!\+\+ )/.test(line));
   const strings = added.flatMap((line) => [...line.matchAll(/(["'`])((?:\\.|(?!\1).)*)\1/g)].map((match) => match[2].trim()));
-  const query = /\b(select|insert|update|delete|create|drop)\b.*\b(from|into|set|table)\b/i;
-  return [...new Set(strings)].filter((text) => (text.match(/[A-Za-z]{2,}/g) ?? []).length >= 5 && !/[<>]/.test(text) && !query.test(text));
+  const query = /\b(select|insert|update|delete|create|drop)\b.*\b(from|into|set|table)\b|%s|\blike\b.*\bescape\b/i;
+  const words = (text) => text.replace(/\{[^{}]*\}/g, " ").match(/[A-Za-z]{2,}/g) ?? [];
+  return [...new Set(strings)].filter((text) => words(text).length >= 5 && !/[<>]/.test(text) && !query.test(text));
 }
 
 function commentStyle(path) {

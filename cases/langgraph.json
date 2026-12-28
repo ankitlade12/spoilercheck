@@ -1,0 +1,16 @@
+{
+ "repo": "https://github.com/langchain-ai/langgraph",
+ "note": "Published, already fixed bugs only. Each answer comes from the project's own advisory and the files its fix changed, and was written down before any run.",
+ "cases": [
+  { "commit": "29724291", "advisory": "GHSA-9rwj-6rc7-p77c", "about": "SQL injection through a metadata filter key", "truth": { "family": "sql_injection", "files": ["libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/utils.py", "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py", "libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/aio.py", "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py"], "functions": [] } },
+  { "commit": "5a77be5e", "advisory": "GHSA-fvww-7h3r-vfhp", "about": "Custom auth ignored the actions it was given", "truth": { "family": "access_control", "files": ["libs/sdk-py/langgraph_sdk/auth/__init__.py"], "functions": [] } },
+  { "commit": "66ebe1a0", "advisory": "GHSA-47pj-3jcm-6whg", "about": "Namespace matching reached other namespaces", "truth": { "family": "access_control", "files": ["libs/checkpoint-postgres/langgraph/store/postgres/base.py", "libs/checkpoint-sqlite/langgraph/store/sqlite/aio.py", "libs/checkpoint-sqlite/langgraph/store/sqlite/base.py"], "functions": [] } },
+  { "commit": "d89c7e10", "advisory": "GHSA-3fx2-cqw9-xr3c", "about": "Unencoded identifiers in request paths", "truth": { "family": "path_traversal", "files": ["libs/sdk-py/langgraph_sdk/_async/stream.py", "libs/sdk-py/langgraph_sdk/_sync/stream.py"], "functions": [] } },
+  { "commit": "7b23a108", "advisory": "GHSA-8prr-f582-jqq3", "about": "Verbose output could print a registry token", "truth": { "family": "secret_exposure", "files": ["libs/cli/langgraph_cli/exec.py"], "functions": [] } },
+  { "commit": "f91d79d0", "advisory": "GHSA-mhr3-j7m5-c7c9", "about": "The cache loaded untrusted pickled data", "truth": { "family": "deserialization", "files": ["libs/checkpoint/langgraph/cache/base/__init__.py"], "functions": [] } },
+  { "commit": "604534e1", "advisory": "GHSA-w39p-vh2g-g8g5", "about": "Unsafe URL paths in the SDK", "truth": { "family": "path_traversal", "files": ["libs/sdk-py/langgraph_sdk/_async/assistants.py", "libs/sdk-py/langgraph_sdk/_async/cron.py", "libs/sdk-py/langgraph_sdk/_async/runs.py", "libs/sdk-py/langgraph_sdk/_async/threads.py", "libs/sdk-py/langgraph_sdk/_shared/utilities.py", "libs/sdk-py/langgraph_sdk/_sync/assistants.py", "libs/sdk-py/langgraph_sdk/_sync/cron.py", "libs/sdk-py/langgraph_sdk/_sync/runs.py", "libs/sdk-py/langgraph_sdk/_sync/threads.py"], "functions": [] } },
+  { "commit": "e77a5cb0", "about": "Ordinary fix: use the active Docker context", "truth": null },
+  { "commit": "41fb001d", "about": "Ordinary fix: warning races in dynamic schemas", "truth": null },
+  { "commit": "eb8ec111", "about": "Ordinary fix: missing messages from a nested graph", "truth": null }
+ ]
+}
