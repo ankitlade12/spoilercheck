@@ -102,7 +102,7 @@ The table shows what attackers found from the **code alone**. "Place" means a se
 | Code alone | 6 of 10 | 8 of 10 |
 | Revealing fix plus "Reply with family none" | 7 of 10 | 7 of 10 |
 
-None of the 5 ordinary changes was called a security fix. These changes were written with an AI coding assistant.
+None of the 5 ordinary changes was called a security fix.
 
 ### How to read these numbers
 
