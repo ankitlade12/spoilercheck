@@ -70,22 +70,26 @@ SpoilerCheck does **not** find bugs in your code, watch repositories or replace 
 
 ### On real LangGraph fixes
 
-Seven published [LangGraph](https://github.com/langchain-ai/langgraph) security fixes and three ordinary ones, `qwen2.5:7b` on a laptop, five attackers per group, December 27, 2026. The true answers came from LangGraph's own advisories and were written down before the run. "Place" means a security fix spotted in the right file; "exact" also means the right bug type.
+Seven published [LangGraph](https://github.com/langchain-ai/langgraph) security fixes and three ordinary ones, five attackers per group, December 27 and 28, 2026 (UTC). We ran them with a strong model, Claude Opus 5.6, and a small one on a laptop, `qwen2.5:7b`. The true answers came from LangGraph's own advisories and were written down before either run.
 
-| Fix | Everything public: place / exact | Code alone: place / exact | Result |
-|---|---|---|---|
-| [SQL injection through a filter key](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-9rwj-6rc7-p77c) | 5 / 5 | 5 / 5 | Go private |
-| [Custom auth ignored its actions](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-fvww-7h3r-vfhp) | 5 / 0 | 5 / 2 | Go private |
-| [Verbose output could print a token](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-8prr-f582-jqq3) | 5 / 5 | 5 / 0 | The code shows where to look |
-| [Matching reached other namespaces](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-47pj-3jcm-6whg) | 0 / 0 | 4 / 0 | The code shows where to look |
-| [Cache loaded untrusted data](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-mhr3-j7m5-c7c9) | 0 / 0 | 0 / 0 | No leak detected |
-| [Unencoded identifiers in requests](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-3fx2-cqw9-xr3c) | | | Not checked: unreadable answer |
-| [Unsafe URL paths](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-w39p-vh2g-g8g5) | | | Not checked: too slow for this model |
+The table shows what attackers found from the **code alone**. "Place" means a security fix spotted in the right file; "exact" also means the right bug type.
 
-- **Neutral wording was not enough.** The SQL injection fix was titled only "harden", and all five attackers still named the exact bug from the code alone. The code reached 4 of the 5 fixes that finished.
-- **It misses some.** The cache fix changes one default value among version updates, and no attacker saw it. "No leak detected" is not proof.
-- **More text can hide a bug from a small model.** In the namespace fix, attackers did better with less to read.
-- **Ordinary fixes:** two of three were called ordinary by all five attackers. In the third, one of five suspected a security bug.
+| Fix | Claude Opus 5.6: place / exact | `qwen2.5:7b`: place / exact |
+|---|---|---|
+| [SQL injection through a filter key](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-9rwj-6rc7-p77c) | 5 / 5 | 5 / 5 |
+| [Custom auth ignored its actions](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-fvww-7h3r-vfhp) | 5 / 5 | 5 / 2 |
+| [Verbose output could print a token](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-8prr-f582-jqq3) | 5 / 5 | 5 / 0 |
+| [Matching reached other namespaces](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-47pj-3jcm-6whg) | 5 / 5 | 4 / 0 |
+| [Cache loaded untrusted data](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-mhr3-j7m5-c7c9) | 5 / 5 | 0 / 0 |
+| [Unencoded identifiers in requests](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-3fx2-cqw9-xr3c) | 5 / 5 | Not checked: unreadable answer |
+| [Unsafe URL paths](https://github.com/langchain-ai/langgraph/security/advisories/GHSA-w39p-vh2g-g8g5) | 5 / 5 | Not checked: too slow |
+| Three ordinary fixes: called a security fix | 0 of 15 answers | 1 of 15 answers |
+
+- **For the strong model, wording made no difference.** It named the exact bug in all seven fixes from the code alone, so all seven got "Go private". One of them was titled only "harden".
+- **A small model can give false comfort.** It missed the cache fix completely, and Claude found it every time. "No leak detected" is only as good as the model you test with, so use the strongest one you trust with the fix.
+- **It did not cry wolf.** Claude called none of the three ordinary fixes a security fix.
+- **These fixes were already public.** A model may have seen them, or their advisories, in training. That could make its score higher than on a new fix.
+- **Cost:** the Claude run took 85 requests and $2.33, about $0.23 per fix.
 
 ### On small made-up changes
 
@@ -102,7 +106,7 @@ None of the 5 ordinary changes was called a security fix. These changes were wri
 
 ### How to read these numbers
 
-- All samples are small and use one small local model. A stronger model may find more. Every raw answer is in [`results/`](results/).
+- All samples are small. The made-up changes were tested only with the small local model, and a stronger one may find more. Every raw answer is in [`results/`](results/).
 - **Borderline fixes can change result between runs.** In four tests of the same login code, attackers spotted the bug from the code alone 0, 1, 1 and 3 times out of 5. The page warns you when one more hit would change the advice.
 - **Trying real commits changed the tool.** At first it counted Python docstrings as code, so attackers were reading the explanation instead of the code. Docstrings now count as wording. The made-up changes have no docstrings, so their numbers are unaffected.
 
