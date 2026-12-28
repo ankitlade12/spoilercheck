@@ -7,3 +7,4 @@ results/tmp/
 # Local only: plans, drafts and screenshots
 notes/
 screenshots/
+dist/
