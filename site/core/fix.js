@@ -15,7 +15,7 @@ const CLUE_LABELS = {
   title: "Commit title",
   message: "Commit message",
   tests: "Tests",
-  comments: "Code comments",
+  comments: "Comments and docstrings",
   notes: "Changelog and docs",
 };
 
@@ -52,6 +52,7 @@ export function parseFix(text) {
       paths: [...new Set(sourceFiles.map((file) => file.path))],
       code: source.map((file) => file.code).join("\n"),
       clues,
+      messages: explainingMessages(source),
     },
   };
 }
@@ -98,24 +99,58 @@ function renderCommit({ title, message, files }) {
   return [title, message, ...files.map((file) => file.text)].filter(Boolean).join("\n\n");
 }
 
-/** Split a source file's diff into code and comment text. Docstrings and unknown file types stay code. */
+/** Split a source file's diff into code and comment text. Unknown file types stay code. */
 function separateComments(file) {
   const style = commentStyle(file.path);
+  const python = /\.pyi?$/i.test(file.path);
   const comments = [];
   const code = [];
-  let inBlock = false;
+  // The old and new file are read side by side, so an edited opening line counts once in each.
+  const fresh = () => ({ "-": { inBlock: false, docstring: "", last: "" }, "+": { inBlock: false, docstring: "", last: "" } });
+  let sides = fresh();
   for (const line of file.text.split("\n")) {
     if (!/^[ +-]/.test(line) || /^(\+\+\+|---) /.test(line)) {
-      inBlock = false;
+      sides = fresh();
       code.push(line);
       continue;
     }
-    const split = splitLine(line.slice(1), style, inBlock);
-    inBlock = split.inBlock;
+    const side = sides[line[0] === "-" ? "-" : "+"];
+    const text = line.slice(1);
+    const split = (python && splitDocstring(text, side)) || splitLine(text, style, side.inBlock);
+    side.inBlock = split.inBlock;
+    if (split.code.trim()) side.last = split.code.trim();
+    if (line[0] === " ") sides["-"] = { ...side };
     if (split.comment.trim()) comments.push(split.comment.trim());
     if (split.code.trim() || !split.comment) code.push(line[0] + split.code.trimEnd());
   }
   return { comments, code: code.join("\n") };
+}
+
+/**
+ * Read one line of a Python docstring, or return null. Only a string right after a `def` or
+ * `class` line counts: a triple-quoted query passed to a call is code.
+ */
+function splitDocstring(line, side) {
+  let start = 0;
+  if (!side.docstring) {
+    const open = line.match(/^\s*[rRuU]?("""|''')/);
+    if (!open || !/[\w)\]]\s*:$/.test(side.last)) return null;
+    side.docstring = open[1];
+    start = open[0].length;
+  }
+  const end = line.indexOf(side.docstring, start);
+  if (end < 0) return { code: "", comment: line, inBlock: false };
+  const after = end + side.docstring.length;
+  side.docstring = "";
+  return { code: line.slice(after), comment: line.slice(0, after), inBlock: false };
+}
+
+/** Added strings that read like sentences, such as error messages. They stay in the code too. */
+function explainingMessages(source) {
+  const added = source.flatMap((file) => file.code.split("\n")).filter((line) => /^\+(?!\+\+ )/.test(line));
+  const strings = added.flatMap((line) => [...line.matchAll(/(["'`])((?:\\.|(?!\1).)*)\1/g)].map((match) => match[2].trim()));
+  const query = /\b(select|insert|update|delete|create|drop)\b.*\b(from|into|set|table)\b/i;
+  return [...new Set(strings)].filter((text) => (text.match(/[A-Za-z]{2,}/g) ?? []).length >= 5 && !/[<>]/.test(text) && !query.test(text));
 }
 
 function commentStyle(path) {

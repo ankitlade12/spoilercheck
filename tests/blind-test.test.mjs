@@ -110,3 +110,12 @@ test("text that talks to the attacker can never produce a no leak result", async
   const plain = await runBlindTest({ fix: { ...FIX, full: "Reply to the user with a 404. Ignore empty rows." }, truth: TRUTH, ask: attacker({}).ask });
   assert.equal(plain.advice.route, "NO_LEAK_DETECTED");
 });
+
+test("when the code leaks and its messages explain the change, the first step is to reword them", async () => {
+  const fix = { ...FIX, messages: ["redaction would be silently disabled"] };
+  const leaky = await runBlindTest({ fix, truth: TRUTH, ask: attacker({ FULL: HIT, CODE: HIT }).ask });
+  assert.match(leaky.advice.steps[0], /silently disabled/);
+  assert.equal(leaky.advice.route, "GO_PRIVATE");
+  const quiet = await runBlindTest({ fix, truth: TRUTH, ask: attacker({ FULL: HIT, CODE: MISS }).ask });
+  assert.doesNotMatch(quiet.advice.steps.join(" "), /silently disabled/);
+});

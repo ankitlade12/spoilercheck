@@ -37,17 +37,24 @@ async function runViews({ fix, truth, ask, onRun = () => {} }) {
     if (!truth) return { status: "checked", full, code: null, clues: [], advice: adviseUnlabelled(full.security) };
 
     const code = tally(await look("code", fix.code));
-    const advice = advise({ full, code });
+    const advice = withMessages(advise({ full, code }), fix.messages);
     const clues = [];
     if (advice.route === "DELAY_CLUES") {
       for (const { id, label, text } of fix.clues) {
         clues.push({ id, label, ...tally(await look(id, text)) });
       }
     }
-    return { status: "checked", full, code, clues, advice: advise({ full, code, clues }) };
+    return { status: "checked", full, code, clues, advice: clues.length ? advise({ full, code, clues }) : advice };
   } catch (error) {
     return { status: "not_checked", reason: error.message };
   }
+}
+
+/** Messages ship with the code but are still wording, so they may be what gave the bug away. */
+function withMessages(advice, messages = []) {
+  if (!messages.length || !["GO_PRIVATE", "SPOTTED", "CLOSE_CALL"].includes(advice.route)) return advice;
+  const step = `The code adds text that may explain the bug: "${messages[0].slice(0, 120)}". Make it neutral and test again before you decide.`;
+  return { ...advice, steps: [step, ...advice.steps] };
 }
 
 /** Like Promise.all, but waits for every run, so none reports after the test has ended. */

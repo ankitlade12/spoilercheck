@@ -148,3 +148,62 @@ test("the private answer must match the pasted fix, or every guess would look wr
   assert.match(locateBug(fix, { file: "", function: "chek_password" }).reason, /chek_password/);
   assert.match(locateBug(fix, { file: "", function: "" }).reason, /file or the function/);
 });
+
+const pythonFix = (body) => parseFix(`Tidy input\n\ndiff --git a/app/core.py b/app/core.py\n--- a/app/core.py\n+++ b/app/core.py\n${body}`).fix;
+const commentsOf = (fix) => fix.clues.find(({ id }) => id === "comments")?.text ?? "";
+
+test("a Python docstring is wording, not code", () => {
+  const fix = pythonFix(`@@ -1,4 +1,8 @@
+ def read(value):
+-    """Read a value."""
+-    return value
++    """Read a value.
++
++    Attackers could inject text here.
++    """
++    checked = scan(value)
++    return checked`);
+  assert.doesNotMatch(fix.code, /Attackers|Read a value/);
+  assert.match(fix.code, /checked = scan\(value\)/);
+  assert.match(commentsOf(fix), /Attackers could inject/);
+});
+
+test("an edited docstring opening does not swallow the code after it", () => {
+  const fix = pythonFix(`@@ -1,5 +1,5 @@
+ def read(value):
+-    """Old words
++    """New words
+     shared words
+     """
+-    return value
++    return scan(value)`);
+  assert.match(fix.code, /\+ {4}return scan\(value\)/);
+  assert.doesNotMatch(fix.code, /words/);
+});
+
+test("triple-quoted SQL and a docstring cut off by the hunk stay code", () => {
+  const sql = pythonFix(`@@ -1,4 +1,4 @@
+ def find(db, name):
+     return db.execute(
+-        """SELECT * FROM users WHERE name = '%s'""" % name)
++        """SELECT * FROM users WHERE name = ?""", (name,))`);
+  assert.match(sql.code, /WHERE name = \?/);
+  const cut = pythonFix(`@@ -10,4 +10,4 @@ def read(value):
+     end of the words
+     """
+-    return value
++    return scan(value)`);
+  assert.match(cut.code, /return scan\(value\)/);
+});
+
+test("lists added messages that explain the change, but not queries", () => {
+  const fix = pythonFix(`@@ -1,2 +1,5 @@
+ def read(value):
++    if not value:
++        raise ValueError("redaction would be silently disabled for it")
++    db.execute("SELECT name FROM users WHERE id = ?")
++    log("ok")
+     return value`);
+  assert.deepEqual(fix.messages, ["redaction would be silently disabled for it"]);
+  assert.match(fix.code, /silently disabled/, "messages ship with the code, so they stay in the code view");
+});

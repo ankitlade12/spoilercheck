@@ -64,7 +64,8 @@ Other agent sites can load the `spoilercheck` network by its URL: this site's ad
 - One model and a few runs can't prove that a fix reveals nothing.
 - Borderline fixes can change result between tests. In four tests of the same login code, attackers spotted the bug from the code alone 0, 1, 1 and 3 times out of 5. That moved the result from "Delay the clues" to "Go private". The page warns when one more hit would change the advice.
 - A pasted fix can contain text that tries to mislead the attacker. One such sentence hid 3 of 10 fixes in our test. The page looks for this kind of text and then never reports "No leak detected", but other phrasings can get past it.
-- Comments are removed for common languages only. Docstrings and other file types count as code.
+- Comments are removed for common languages, and docstrings for Python when the diff shows the `def` or `class` line above them. Other file types count as code.
+- Error messages stay in the code view, because they ship with the code. When they may explain the bug, the first step says to reword them and test again.
 - Merge commits are refused.
 - Neutral wording must still be true. Tell users it was a security fix when it ships.
 
