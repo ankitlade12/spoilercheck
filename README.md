@@ -1,11 +1,14 @@
 # SpoilerCheck
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
+[![Live site](https://img.shields.io/badge/Live_site-spoilercheck.pages.dev-b8210f)](https://spoilercheck.pages.dev)
 [![Node 22+](https://img.shields.io/badge/Node-22%2B-5FA04E?logo=nodedotjs&logoColor=white)](package.json)
 [![Dependencies: none](https://img.shields.io/badge/Dependencies-none-2ea44f)](package.json)
 [![Open Agentic Web profile 0.3](https://img.shields.io/badge/Open_Agentic_Web-profile_0.3-161616)](site/agent-manifest.json)
 
 Find out what your security fix gives away before you publish it: blind AI attackers read the fix, and plain code tells you whether careful wording is enough or you should go private.
+
+**Live site:** [spoilercheck.pages.dev](https://spoilercheck.pages.dev) · **Partner demo:** [patch-desk.pages.dev](https://patch-desk.pages.dev)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagram/architecture-dark.png">
@@ -18,7 +21,7 @@ SpoilerCheck is an entry in the Cognizant [Open Agentic Web Challenge](https://g
 
 ## Try it
 
-You need Node.js 22 or newer. There is nothing to install.
+Open [spoilercheck.pages.dev](https://spoilercheck.pages.dev), or run it yourself with Node.js 22 or newer. There is nothing to install.
 
 ```sh
 npm start        # then open http://localhost:8080/
@@ -26,7 +29,7 @@ npm start        # then open http://localhost:8080/
 
 1. **Look at the three recorded examples.** They need no key.
 2. **Test your own fix.** Connect an AI provider under **Ask the guide**. Commit the fix locally but don't push it, paste the output of `git show`, add the real bug, and press **Run blind test**.
-3. **See one agent site call another.** In a second terminal, run `npm run start:desk` and open http://127.0.0.1:8081/. Ask the helper: "Ask SpoilerCheck if my title gives the bug away."
+3. **See one agent site call another.** Open [patch-desk.pages.dev](https://patch-desk.pages.dev), or run `npm run start:desk` in a second terminal and open http://127.0.0.1:8081/. Connect a provider there too, then ask the helper: "Ask SpoilerCheck if my title gives the bug away."
 
 It works on commits from any repository. It takes one paste at a time, up to 60,000 characters, and refuses merge commits.
 
@@ -136,6 +139,8 @@ With both sites running and a local model:
 node scripts/browser-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b   # the page
 node scripts/desk-check.mjs http://127.0.0.1:11434/v1 qwen2.5:7b      # both sites together
 ```
+
+To publish both sites on Cloudflare Pages, run `node scripts/make-public.mjs https://<your SpoilerCheck address>`, then deploy `dist/site` and `dist/desk`.
 
 To repeat the LangGraph test, clone LangGraph and run the command at the top of [`scripts/evaluate-commits.mjs`](scripts/evaluate-commits.mjs).
 
